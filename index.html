@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>PROVA DE FOGO 2 — Guerra em Guaramirim</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#efe7d0;
+  --paper:#f6f0dc;
+  --line-blue:#2c4a7a;
+  --red-pen:#c23b3b;
+  --chalk-green:#16302a;
+  --chalk-green2:#1f4238;
+  --chalk-white:#f5f5ef;
+  --gold:#d4a017;
+  --ink:#221f19;
+  --ink-soft:#4a4436;
+  --shadow:rgba(34,31,25,.25);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:'Space Mono', monospace;
+  background:
+    repeating-linear-gradient(#efe7d0 0 31px, #d9cfae 31px 32px),
+    linear-gradient(90deg, transparent 54px, var(--red-pen) 54px, var(--red-pen) 56px, transparent 56px);
+  background-color:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:14px;
+}
+#app{
+  width:100%;
+  max-width:760px;
+  background:var(--paper);
+  border:3px solid var(--ink);
+  border-radius:6px;
+  box-shadow:8px 8px 0 var(--shadow);
+  overflow:hidden;
+  position:relative;
+}
+.hidden{display:none !important;}
+
+/* ---------- TOPBAR ---------- */
+#topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 14px;
+  background:var(--ink);
+  color:var(--chalk-white);
+  font-size:11px;
+  letter-spacing:.5px;
+}
+#topbar .item{display:flex;align-items:center;gap:5px;}
+#topbar .badge{
+  background:var(--gold); color:var(--ink); font-weight:700;
+  border-radius:3px; padding:1px 6px; font-size:10px;
+}
+#battery{font-weight:700;}
+#battery.low{color:#ff8b6b;}
+
+/* ---------- TITLE SCREEN ---------- */
+#title-screen{
+  padding:46px 30px 34px;
+  text-align:center;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(212,160,23,.18), transparent 55%),
+    var(--paper);
+}
+#title-screen h1{
+  font-family:'Caveat', cursive;
+  font-size:64px;
+  line-height:0.95;
+  margin:0 0 4px;
+  color:var(--red-pen);
+  transform:rotate(-2deg);
+}
+#title-screen h2{
+  font-family:'Caveat', cursive;
+  font-size:26px;
+  margin:0 0 22px;
+  color:var(--line-blue);
+  font-weight:600;
+}
+.rubber-stamp{
+  display:inline-block;
+  border:3px solid var(--red-pen);
+  color:var(--red-pen);
+  font-family:'Caveat', cursive;
+  font-size:22px;
+  font-weight:700;
+  padding:4px 16px;
+  border-radius:8px;
+  transform:rotate(-6deg);
+  margin-bottom:26px;
+  opacity:.85;
+}
+.synopsis{
+  font-size:12px; line-height:1.7; color:var(--ink-soft);
+  max-width:480px; margin:0 auto 26px; text-align:left;
+  background:rgba(255,255,255,.4); border:1px dashed var(--ink-soft);
+  padding:12px 14px; border-radius:4px;
+}
+button.btn{
+  font-family:'Space Mono', monospace;
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:.5px;
+  background:var(--ink);
+  color:var(--chalk-white);
+  border:none;
+  padding:12px 26px;
+  border-radius:4px;
+  cursor:pointer;
+  box-shadow:3px 3px 0 var(--shadow);
+  transition:transform .08s ease;
+}
+button.btn:hover{transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--shadow);}
+button.btn:active{transform:translate(1px,1px); box-shadow:1px 1px 0 var(--shadow);}
+button.btn.secondary{background:var(--line-blue);}
+button.btn.gold{background:var(--gold); color:var(--ink);}
+button.btn:disabled{opacity:.4; cursor:default; box-shadow:none; transform:none;}
+
+/* ---------- STAGE ---------- */
+#stage-screen{display:flex; flex-direction:column; min-height:520px;}
+#stage{
+  position:relative;
+  height:230px;
+  overflow:hidden;
+  border-bottom:3px solid var(--ink);
+  transition:background 0.4s ease;
+}
+#stage .caption{
+  position:absolute; top:8px; left:10px;
+  font-family:'Caveat',cursive; font-size:18px; font-weight:700;
+  color:var(--chalk-white); background:rgba(20,20,15,.55);
+  padding:2px 10px; border-radius:3px; transform:rotate(-1deg);
+}
+.portrait-wrap{
+  position:absolute; bottom:0;
+  display:flex; flex-direction:column; align-items:center;
+  transition:left .3s ease, right .3s ease, opacity .25s ease, transform .25s ease;
+}
+.portrait-wrap.dim{opacity:.45; filter:grayscale(35%);}
+.avatar{
+  width:96px; height:96px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:40px;
+  border:4px solid var(--ink);
+  box-shadow:4px 4px 0 var(--shadow);
+  position:relative;
+  overflow:hidden;
+  background-size:cover;
+  background-position:center;
+}
+.avatar .init{
+  position:absolute; bottom:-9px; right:-9px;
+  background:var(--ink); color:var(--chalk-white);
+  font-size:10px; font-weight:700; padding:2px 5px; border-radius:3px;
+  z-index:3;
+}
+.avatar .avatar-img{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:center top; border-radius:50%;
+  display:none; z-index:1; background:var(--paper);
+}
+.avatar .avatar-img.loaded{display:block;}
+.avatar .avatar-emoji{position:relative; z-index:1; line-height:1;}
+.avatar .avatar-img.loaded ~ .avatar-emoji{display:none;}
+.nametag-mini{
+  margin-top:6px; font-family:'Caveat',cursive; font-weight:700;
+  font-size:15px; background:var(--paper); border:2px solid var(--ink);
+  padding:0 8px; border-radius:3px;
+}
+
+#dialogue-box{
+  flex:1;
+  padding:16px 18px 14px;
+  display:flex; flex-direction:column; gap:10px;
+  background:var(--paper);
+}
+#speaker-tag{
+  align-self:flex-start;
+  font-family:'Caveat',cursive; font-weight:700; font-size:22px;
+  color:var(--red-pen); border-bottom:2px solid var(--red-pen);
+  padding:0 4px 1px;
+}
+#dialogue-text{
+  font-size:13.5px; line-height:1.75; min-height:70px; color:var(--ink);
+}
+#dialogue-controls{display:flex; justify-content:flex-end; gap:8px;}
+#choices{display:flex; flex-direction:column; gap:8px; margin-top:4px;}
+.choice-btn{
+  text-align:left;
+  font-family:'Space Mono',monospace; font-size:12.5px;
+  background:var(--chalk-white); border:2px solid var(--ink);
+  padding:9px 12px; border-radius:4px; cursor:pointer;
+}
+.choice-btn:hover{background:var(--gold);}
+.choice-btn::before{content:"▸ "; color:var(--red-pen); font-weight:700;}
+
+/* ---------- BATTLE ---------- */
+#battle-screen{
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255,255,255,.05), transparent 40%),
+    var(--chalk-green);
+  color:var(--chalk-white);
+  min-height:560px;
+  display:flex; flex-direction:column;
+  padding:14px;
+}
+#battle-title{
+  font-family:'Caveat',cursive; font-size:24px; text-align:center; margin:0 0 10px;
+  color:var(--gold); border-bottom:2px dashed rgba(255,255,255,.3); padding-bottom:6px;
+}
+#battle-field{
+  display:flex; justify-content:space-between; align-items:flex-end;
+  padding:6px 10px 18px; min-height:150px;
+}
+.fighter{display:flex; flex-direction:column; align-items:center; gap:6px; width:120px;}
+.fighter .avatar{width:78px; height:78px; font-size:32px; border-color:var(--chalk-white);}
+.hpbar-wrap{width:120px;}
+.hpbar-label{font-size:9px; display:flex; justify-content:space-between; margin-bottom:2px;}
+.hpbar{height:9px; background:rgba(255,255,255,.15); border:1.5px solid var(--chalk-white); border-radius:3px; overflow:hidden;}
+.hpbar-fill{height:100%; background:linear-gradient(90deg,#7fd858,#4caf40); transition:width .35s ease;}
+.hpbar-fill.low{background:linear-gradient(90deg,#e0553b,#c23b3b);}
+.enbar{height:6px; background:rgba(255,255,255,.15); border:1.5px solid #8fb7e0; border-radius:3px; overflow:hidden; margin-top:3px;}
+.enbar-fill{height:100%; background:#8fb7e0;}
+.vs-mark{font-family:'Caveat',cursive; font-size:30px; color:var(--gold); align-self:center;}
+
+#battle-log{
+  background:rgba(0,0,0,.28); border:2px solid rgba(255,255,255,.25);
+  border-radius:4px; padding:9px 12px; font-size:11.5px; line-height:1.6;
+  min-height:56px; max-height:70px; overflow-y:auto; margin-bottom:10px;
+}
+#battle-menu{
+  background:rgba(0,0,0,.2); border-radius:4px; padding:10px;
+  display:grid; grid-template-columns:1fr 1fr; gap:8px;
+}
+.move-btn{
+  text-align:left; font-family:'Space Mono',monospace; font-size:11.5px;
+  background:var(--chalk-white); color:var(--ink); border:2px solid var(--ink);
+  border-radius:4px; padding:8px 9px; cursor:pointer;
+}
+.move-btn small{display:block; color:var(--ink-soft); font-size:9.5px; margin-top:2px;}
+.move-btn:hover{background:var(--gold);}
+.move-btn:disabled{opacity:.35; cursor:default;}
+#battle-topmenu{display:flex; gap:8px; margin-bottom:8px;}
+.tab-btn{
+  flex:1; font-family:'Space Mono',monospace; font-weight:700; font-size:11px;
+  background:rgba(255,255,255,.12); color:var(--chalk-white); border:1.5px solid rgba(255,255,255,.4);
+  padding:7px; border-radius:4px; cursor:pointer;
+}
+.tab-btn.active{background:var(--gold); color:var(--ink); border-color:var(--gold);}
+#item-list{display:flex; flex-direction:column; gap:6px;}
+.item-btn{
+  display:flex; justify-content:space-between; align-items:center;
+  background:var(--chalk-white); color:var(--ink); border:2px solid var(--ink);
+  border-radius:4px; padding:8px 10px; font-size:11.5px; cursor:pointer;
+}
+.item-btn:hover{background:var(--gold);}
+.item-btn:disabled{opacity:.35; cursor:default;}
+.item-count{background:var(--ink); color:var(--chalk-white); border-radius:3px; padding:1px 6px; font-size:10px;}
+
+/* ---------- END SCREEN ---------- */
+#end-screen{padding:40px 28px; text-align:center;}
+#end-screen h1{font-family:'Caveat',cursive; font-size:40px; color:var(--red-pen); margin-bottom:2px;}
+.grade-card{
+  border:3px double var(--ink); border-radius:6px; padding:22px; margin:22px auto;
+  max-width:340px; background:var(--chalk-white);
+}
+.grade-num{font-family:'Caveat',cursive; font-size:74px; color:var(--red-pen); line-height:1;}
+.grade-of{font-size:13px; color:var(--ink-soft);}
+#epilogue{
+  text-align:left; font-size:12px; line-height:1.8; max-width:480px; margin:0 auto 20px;
+  background:rgba(255,255,255,.5); border:1px dashed var(--ink-soft); padding:14px 16px; border-radius:4px;
+  max-height:260px; overflow-y:auto;
+}
+#epilogue b{color:var(--line-blue);}
+
+::-webkit-scrollbar{width:7px;}
+::-webkit-scrollbar-thumb{background:var(--ink-soft); border-radius:4px;}
+
+@media (max-width:480px){
+  #title-screen h1{font-size:46px;}
+  .avatar{width:70px; height:70px; font-size:28px;}
+  #stage{height:190px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="topbar">
+    <div class="item">📓 <span id="tb-scene">Menu</span></div>
+    <div class="item">🤝 Amizade: <span class="badge" id="tb-heat">0</span></div>
+  </div>
+
+  <!-- TITLE -->
+  <div id="title-screen">
+    <h1>PROVA DE FOGO 2</h1>
+    <h2>guerra em Guaramirim</h2>
+    <div class="rubber-stamp">⚠ CIDADE EM ALERTA ⚠</div>
+    <div class="synopsis">
+      Depois de sobreviver ao dia mais puxado do CEDUP, Rafael achava que o pior já tinha passado.
+      Só que dessa vez o problema saiu da sala de aula e tomou conta da cidade inteira. Entre
+      corridas de cadeira de rodas elétrica, jogo de rua na Via Verde, motoqueiros misteriosos,
+      um professor com vida dupla e um prefeito folgado demais pro próprio bem, Rafael, Everton,
+      Remy e companhia vão precisar de muito mais que academia e piada ruim pra dar conta do recado.<br><br>
+      <b>Objetivo:</b> atravessar Guaramirim inteira e virar esse jogo do avesso.<br>
+      <b>Aviso:</b> é mais longo, mais livre e as escolhas pesam mais que no primeiro jogo.
+    </div>
+    <div id="save-indicator" class="hidden" style="font-size:11px;color:var(--ink-soft);margin-bottom:10px;">
+      💾 Progresso salvo encontrado — <span id="save-scene-label"></span>
+    </div>
+    <br>
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <button class="btn gold hidden" id="btn-continue">▶ CONTINUAR DE ONDE PAREI</button>
+      <button class="btn" id="btn-start">📖 COMEÇAR A GUERRA</button>
+      <button class="btn secondary" id="btn-patchnotes" style="font-size:11px; padding:8px 18px;">📋 Sobre esse jogo</button>
+    </div>
+
+    <div id="patchnotes-panel" class="hidden" style="text-align:left; max-width:480px; margin:18px auto 0; background:rgba(255,255,255,.5); border:1px dashed var(--ink-soft); padding:14px 16px; border-radius:4px; font-size:11.5px; line-height:1.7;">
+      <div style="font-family:'Caveat',cursive; font-size:20px; color:var(--red-pen); margin-bottom:6px;">🗺 Prova de Fogo 2 — o que muda</div>
+      <b>Novos sistemas</b>
+      <ul style="margin:4px 0 10px 16px; padding:0;">
+        <li>Corrida contra o Gustavo: clique rápido pra ganhar velocidade e cruzar a linha antes dele.</li>
+        <li>Basquete de rua na Via Verde: jogo até 11 pontos, com cestas de 2 e de 3.</li>
+        <li>Muito mais escolhas — várias mudam o caminho da história de verdade, não só o texto.</li>
+        <li>Save independente do primeiro jogo (não interfere no save do "Prova de Fogo" original).</li>
+      </ul>
+      <b>Elenco novo</b>
+      <ul style="margin:4px 0 0 16px; padding:0;">
+        <li>Gustavo e Dona Marola, Marcos e Tia Chica, Beber, Sousa, Danilo, Kennedy, Vitor Máquina,
+        Portelinha, Vitor Paulo, professor Wellington, Chucky e Granny, e o pessoal da Via Verde.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="continue-city-note" style="display:none;"></div>
+
+  <!-- STAGE / DIALOGUE -->
+  <div id="stage-screen" class="hidden">
+    <div id="stage"><div class="caption" id="stage-caption">Casa do Rafael</div></div>
+    <div id="dialogue-box">
+      <div id="speaker-tag">Narrador</div>
+      <div id="dialogue-text"></div>
+      <div id="choices" class="hidden"></div>
+      <div id="dialogue-controls">
+        <button class="btn" id="btn-next">continuar ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BATTLE -->
+  <div id="battle-screen" class="hidden">
+    <div id="battle-title">Batalha</div>
+    <div id="battle-field"></div>
+    <div id="battle-log"></div>
+    <div id="battle-topmenu">
+      <button class="tab-btn active" data-tab="moves">🥊 Ações</button>
+      <button class="tab-btn" data-tab="items">🎒 Itens</button>
+      <button class="tab-btn" id="btn-battle-restart">🔄 Recomeçar</button>
+    </div>
+    <div id="battle-menu"></div>
+  </div>
+
+  <!-- RACE MINIGAME -->
+  <div id="race-screen" class="hidden">
+    <div id="battle-title">🏁 Corrida contra o Gustavo</div>
+    <div style="padding:16px; color:var(--chalk-white);">
+      <div style="font-size:11.5px; text-align:center; margin-bottom:14px; opacity:.85;">
+        Clique ou toque rápido em "CORRER!" pra ganhar velocidade. Se parar de clicar, você desacelera.
+      </div>
+      <div style="margin-bottom:18px;">
+        <div style="font-size:11px; margin-bottom:4px;">💪 Rafael</div>
+        <div class="hpbar" style="height:16px;"><div class="hpbar-fill" id="race-player-fill" style="width:0%"></div></div>
+      </div>
+      <div style="margin-bottom:22px;">
+        <div style="font-size:11px; margin-bottom:4px;">🏁 Gustavo</div>
+        <div class="hpbar" style="height:16px;"><div class="hpbar-fill" id="race-gustavo-fill" style="width:0%; background:linear-gradient(90deg,#e0a63e,#c97a2f);"></div></div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn gold" id="btn-race-run" style="font-size:16px; padding:20px 40px;">🏃 CORRER!</button>
+      </div>
+      <div id="race-result" style="text-align:center; margin-top:16px; font-family:'Caveat',cursive; font-size:22px; color:var(--gold); min-height:28px;"></div>
+    </div>
+  </div>
+
+  <!-- BASKETBALL STREET MINIGAME -->
+  <div id="bball-screen" class="hidden">
+    <div id="battle-title">🏀 Basquete de Rua — até 11</div>
+    <div style="padding:16px; color:var(--chalk-white);">
+      <div style="display:flex; justify-content:space-around; margin-bottom:18px;">
+        <div style="text-align:center;">
+          <div style="font-size:11px; opacity:.8;" id="bball-player-label">Time do Rafael</div>
+          <div style="font-family:'Caveat',cursive; font-size:48px; color:var(--gold);" id="bball-player-score">0</div>
+        </div>
+        <div style="align-self:center; font-family:'Caveat',cursive; font-size:24px; opacity:.6;">x</div>
+        <div style="text-align:center;">
+          <div style="font-size:11px; opacity:.8;" id="bball-enemy-label">Adversário</div>
+          <div style="font-family:'Caveat',cursive; font-size:48px; color:#e0553b;" id="bball-enemy-score">0</div>
+        </div>
+      </div>
+      <div id="bball-log" style="background:rgba(0,0,0,.28); border:2px solid rgba(255,255,255,.25); border-radius:4px; padding:9px 12px; font-size:11.5px; line-height:1.6; min-height:50px; max-height:64px; overflow-y:auto; margin-bottom:14px;"></div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn" id="btn-bball-2" style="flex:1;">🎯 Arremesso de 2<br><small style="font-weight:400;">mais seguro</small></button>
+        <button class="btn gold" id="btn-bball-3" style="flex:1;">🔥 Arremesso de 3<br><small style="font-weight:400;">mais arriscado</small></button>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn secondary" id="btn-bball-steal" style="width:100%;">🧤 Tentar roubar a bola <small style="font-weight:400;">(defesa — sem pontuar, mas pode anular a posse adversária)</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUTEBOL MINIGAME -->
+  <div id="futebol-screen" class="hidden">
+    <div id="battle-title">⚽ Disputa de Pênaltis</div>
+    <div style="padding:16px; color:var(--chalk-white);">
+      <div style="display:flex; justify-content:space-around; margin-bottom:14px;">
+        <div style="text-align:center;">
+          <div style="font-size:11px; opacity:.8;" id="futebol-player-label">Time do Rafael</div>
+          <div style="font-family:'Caveat',cursive; font-size:48px; color:var(--gold);" id="futebol-player-score">0</div>
+        </div>
+        <div style="align-self:center; font-family:'Caveat',cursive; font-size:24px; opacity:.6;">x</div>
+        <div style="text-align:center;">
+          <div style="font-size:11px; opacity:.8;" id="futebol-enemy-label">Adversário</div>
+          <div style="font-family:'Caveat',cursive; font-size:48px; color:#e0553b;" id="futebol-enemy-score">0</div>
+        </div>
+      </div>
+      <div id="futebol-phase-label" style="text-align:center; font-family:'Caveat',cursive; font-size:18px; color:var(--gold); margin-bottom:8px;">Sua vez de bater!</div>
+      <div id="futebol-log" style="background:rgba(0,0,0,.28); border:2px solid rgba(255,255,255,.25); border-radius:4px; padding:9px 12px; font-size:11.5px; line-height:1.6; min-height:50px; max-height:64px; overflow-y:auto; margin-bottom:14px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="btn-futebol-esq" style="flex:1;">⬅️ Esquerda</button>
+        <button class="btn" id="btn-futebol-meio" style="flex:1;">⬆️ Meio</button>
+        <button class="btn" id="btn-futebol-dir" style="flex:1;">➡️ Direita</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MIRA DE GUERRA MINIGAME -->
+  <div id="mira-screen" class="hidden">
+    <div id="battle-title">🎯 Mira de Guerra</div>
+    <div style="padding:16px; color:var(--chalk-white);">
+      <div style="font-size:11.5px; text-align:center; margin-bottom:14px; opacity:.85;" id="mira-instrucao">
+        Clique em "AGORA!" quando o marcador estiver na zona verde.
+      </div>
+      <div style="display:flex; justify-content:space-around; margin-bottom:14px;">
+        <div style="text-align:center;">
+          <div style="font-size:11px; opacity:.8;">Acertos</div>
+          <div style="font-family:'Caveat',cursive; font-size:40px; color:var(--gold);" id="mira-player-score">0</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px; opacity:.8;">Meta</div>
+          <div style="font-family:'Caveat',cursive; font-size:40px; color:var(--chalk-white);" id="mira-target">5</div>
+        </div>
+      </div>
+      <div style="position:relative; height:26px; background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.4); border-radius:5px; margin-bottom:16px; overflow:hidden;">
+        <div id="mira-zone" style="position:absolute; top:0; bottom:0; background:rgba(127,216,88,.45); border-left:2px solid #7fd858; border-right:2px solid #7fd858;"></div>
+        <div id="mira-marker" style="position:absolute; top:-3px; width:6px; height:32px; background:var(--gold); border-radius:2px; left:0%;"></div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn gold" id="btn-mira-agora" style="font-size:16px; padding:16px 40px;">🎯 AGORA!</button>
+      </div>
+      <div id="mira-result" style="text-align:center; margin-top:14px; font-family:'Caveat',cursive; font-size:20px; color:var(--gold); min-height:26px;"></div>
+    </div>
+  </div>
+
+  <!-- END -->
+  <div id="end-screen" class="hidden">
+    <h1>FIM DE JOGO</h1>
+    <div style="font-size:12px;color:var(--ink-soft);">Boletim final de Rafael</div>
+    <div class="grade-card">
+      <div class="grade-num" id="final-grade">0.0</div>
+      <div class="grade-of">de 0 a 10</div>
+      <div id="grade-comment" style="margin-top:10px;font-size:12px;"></div>
+    </div>
+
+    <div id="epilogue-choice">
+      <div style="font-family:'Caveat',cursive; font-size:22px; color:var(--line-blue); margin-bottom:10px;">Escolha o epílogo de Rafael:</div>
+      <div style="display:flex; flex-direction:column; gap:10px; max-width:380px; margin:0 auto 24px;">
+        <button class="btn gold" id="btn-epi-fogo">🔥 Guaramirim, Cidade do Fogo</button>
+        <button class="btn secondary" id="btn-epi-estudante">🏛️ Guaramirim Reconstruída</button>
+      </div>
+    </div>
+
+    <div id="epilogue-result" class="hidden">
+      <div id="epilogue"></div>
+      <button class="btn secondary" id="btn-restart">🔁 jogar de novo</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   PROVA DE FOGO — engine
+   ============================================================ */
+
+const $ = sel => document.querySelector(sel);
+const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; };
+
+/* ---------- personagens (avatares 100% desenhados em CSS/emoji) ---------- */
+const CHAR = {
+  rafael:  {name:"Rafael",   color:"#3f6fd1", emoji:"💪", init:"RF", img:"rafael.png"},
+  everton: {name:"Everton",  color:"#2b2b2b", emoji:"🎸", init:"EV", img:"everton.png"},
+  fred:    {name:"Fred",     color:"#7a3b1e", emoji:"🐻", init:"FR", img:"fred.png"},
+  jef:     {name:"Jef",      color:"#c9a227", emoji:"🕶️", init:"JF", img:"jef.png"},
+  chica:   {name:"Chica",    color:"#e0a63e", emoji:"🐤", init:"CH", img:"chica.png"},
+  rex:     {name:"Rex",      color:"#8a5a2b", emoji:"🐶", init:"RX", img:"rex.png"},
+  eurico:  {name:"Tio Eurico Volnei", color:"#4a4a4a", emoji:"➗", init:"EU", img:"eurico.png"},
+  john:    {name:"Prof. John Lennon", color:"#5b3a29", emoji:"📜", init:"JL", img:"john.png"},
+  remy:    {name:"Remy",     color:"#c23b3b", emoji:"🤖", init:"RM", img:"remy.png"},
+  babaiaga:{name:"Vó Babaiaga", color:"#6b4c8a", emoji:"🧶", init:"BB", img:"babaiaga.png"},
+  arthur:  {name:"Arthur",   color:"#d9622b", emoji:"🏀", init:"AR", img:"arthur.png"},
+  nicolas: {name:"Nicolas",  color:"#3f7a4a", emoji:"🤓", init:"NI", img:"nicolas.png"},
+  sidneia: {name:"Sidneia",  color:"#8a2e4a", emoji:"📋", init:"SD", img:"sidneia.png"},
+  carmen:  {name:"Carmen",   color:"#1a1a1a", emoji:"👑", init:"CM", img:"carmen.png"},
+  leandro: {name:"Prof. Leandro", color:"#4a5d8a", emoji:"✖️", init:"LE", img:"leandro.png"},
+  clodoaldo:{name:"Prof. Clodoaldo", color:"#3a2e6b", emoji:"⚖️", init:"CL", img:"clodoaldo.png"},
+  ditador: {name:"Marechal Pak", color:"#5a1f1f", emoji:"⭐", init:"MP", img:"ditador.png"},
+  julio:   {name:"Professor Julio", color:"#2f7a4f", emoji:"⚽", init:"JU", img:"julio.png"},
+  artesprof:{name:"Professor de Artes", color:"#a13d6b", emoji:"🎨", init:"PA", img:"artes.png"},
+
+  /* ---------- elenco novo do Prova de Fogo 2 ---------- */
+  gustavo: {name:"Gustavo",  color:"#1f6fa8", emoji:"🏁", init:"GU", img:"cadeirante.png"},
+  marola:  {name:"Dona Marola", color:"#7a4c8a", emoji:"📚", init:"MA", img:"marola.png"},
+  marcos:  {name:"Marcos",   color:"#c9932a", emoji:"🕹️", init:"MC", img:"marcos.png"},
+  tiachica:{name:"Tia Chica", color:"#a85f8a", emoji:"🌻", init:"TC", img:"tiachica.png"},
+  steve:   {name:"Steve",    color:"#8a2f2f", emoji:"💪", init:"ST", img:"steve.png"},
+  irmaosteve:{name:"Irmão do Steve", color:"#8a5a2f", emoji:"🏀", init:"IS", img:"irmaosteve.png"},
+  dominicano:{name:"Dominicano", color:"#2f8a6a", emoji:"🏀", init:"DM", img:"dominicano.png"},
+  prefeito:{name:"Prefeito Xoxodini", color:"#1a1a1a", emoji:"🎩", init:"PB", img:"chiodini.png"},
+  beber:   {name:"Beber",    color:"#e0a6c2", emoji:"🥹", init:"BB", img:"beber.png"},
+  sousa:   {name:"Samuel Sousa", color:"#8a2020", emoji:"🎲", init:"SS", img:"sousa.png"},
+  danilo:  {name:"Danilo",   color:"#c97a2f", emoji:"😎", init:"DN", img:"danilo.png"},
+  vitorpaulo:{name:"Vitor Paulo", color:"#5a7a3a", emoji:"🌾", init:"VP", img:"vitorpaulo.png"},
+  kennedy: {name:"João Kennedy", color:"#2a2a2a", emoji:"🏍️", init:"JK", img:"kennedy.png"},
+  vitormaquina:{name:"Vitor Máquina", color:"#3a3a3a", emoji:"🔧", init:"VM", img:"vitormaquina.png"},
+  wellington:{name:"Professor Wellington", color:"#4a2f1f", emoji:"🏍️", init:"WL", img:"wellington.png"},
+  chucky:  {name:"Chucky",   color:"#7a1f1f", emoji:"🔪", init:"CK", img:"chucky.png"},
+  granny:  {name:"Granny",   color:"#4a1f4a", emoji:"🕸️", init:"GR", img:"granny.png"},
+  portelinha:{name:"Portelinha", color:"#2f6b8a", emoji:"🎒", init:"PT", img:"portelinha.png"},
+  eduarda: {name:"Eduarda",  color:"#c2447a", emoji:"💁‍♀️", init:"ED"},
+  capanga: {name:"Capanga do Prefeito", color:"#333333", emoji:"🕶️", init:"CP"},
+  patapim: {name:"Brr Brr Patapim", color:"#3a7a4a", emoji:"🐊", init:"BP", img:"patapin.png"},
+  sahur:   {name:"Tung Tung Tung Sahur", color:"#7a4a2a", emoji:"🥁", init:"TS", img:"sahur.png"},
+
+  narrator:{name:"Narrador", color:"#22201b", emoji:"📓", init:"..."}
+};
+
+/* ------------------------------------------------------------
+   IMAGENS DOS PERSONAGENS (para usar no VS Code)
+   ------------------------------------------------------------
+   Coloque os arquivos PNG na MESMA PASTA deste arquivo .html.
+
+   Elenco que volta do jogo 1 (mesmos nomes de arquivo de antes):
+   rafael.png, fred.png, jef.png, everton.png, babaiaga.png, chica.png,
+   rex.png, eurico.png, leandro.png, clodoaldo.png, remy.png, ditador.png,
+   john.png, carmen.png, nicolas.png, julio.png, artes.png, arthur.png, sidneia.png
+
+   Elenco novo do Prova de Fogo 2:
+   cadeirante.png (Gustavo), marola.png (Dona Marola), marcos.png,
+   tiachica.png (Tia Chica), steve.png, irmaosteve.png, dominicano.png,
+   chiodini.png (Prefeito Xoxodini), beber.png, sousa.png (Samuel Sousa),
+   danilo.png, vitorpaulo.png, kennedy.png (João Kennedy), vitormaquina.png,
+   wellington.png, chucky.png, granny.png, portelinha.png
+
+   Se algum PNG estiver faltando ou o nome vier diferente, o jogo
+   detecta o erro de carregamento sozinho e usa o emoji no lugar —
+   nada quebra.
+   ------------------------------------------------------------ */
+
+function avatarInner(key, showInit){
+  const c = CHAR[key];
+  if(!c) return "";
+  const src = c.img || (key+".png");
+  return `<img class="avatar-img" src="${src}" alt="" draggable="false"
+            onload="this.classList.add('loaded');"
+            onerror="this.remove();">
+          <span class="avatar-emoji">${c.emoji}</span>
+          ${showInit!==false ? `<span class="init">${c.init}</span>` : ""}`;
+}
+function avatarHTML(key){
+  const c = CHAR[key];
+  if(!c) return "";
+  return `<div class="avatar" style="background-color:${c.color}30;border-color:${c.color}">${avatarInner(key)}</div>`;
+}
+
+/* ---------- estado do jogo ---------- */
+const STATE = {
+  flags:{},
+  heat:0,           // "cola-metro" - quao suspeito o Rafael esta
+  friendship:0,
+  battleRetries:0,
+  battery:100,      // nokia
+  inventory:{powerbank:1, cola:2, redbull:2, notafalsa:0, resumo:0},
+};
+
+function setBattery(v){ STATE.battery = Math.max(0,Math.min(100,v)); const b=$("#battery"); if(b){ b.textContent=STATE.battery+"%"; b.classList.toggle("low", STATE.battery<=20); } }
+function addHeat(v){ STATE.heat=Math.max(0,STATE.heat+v); $("#tb-heat").textContent=STATE.heat; }
+function setScene(name){ $("#tb-scene").textContent=name; }
+
+/* ==========================================================
+   ROTEIRO — cada cena é uma lista de "beats"
+   beats: {bg, caption, cast:[chave..], focus:chave, spk, txt}
+          {choice:true, txt, options:[{label, next?, effect?}]}
+          {battleId:"..."}
+          {sceneEnd:true, goto:"idNomeDaProximaCena"}
+   ========================================================== */
+
+function bg(colorFrom,colorTo){ return `linear-gradient(180deg, ${colorFrom}, ${colorTo})`; }
+
+const BG = {
+  quarto:   bg("#cfe0f0","#9fc2e0"),
+  cozinha:  bg("#f3d9a6","#e0b877"),
+  rua:      bg("#bcdff0","#89b7cf"),
+  quadra:   bg("#e8c98a","#c9974f"),
+  salaMat:  bg("#d8e3d0","#aac29a"),
+  salaHist: bg("#e3d6c2","#b9a37f"),
+  salaLeandro: bg("#cfd6e8","#9aabcf"),
+  salaClodoaldo: bg("#d6cce8","#a993cf"),
+  corredor: bg("#e8e0c8","#c9bd8f"),
+  diretoria: bg("#e0c2c2","#b98a8a"),
+  quadraFinal: bg("#f0d98a","#cfa63e"),
+  salaArtes: bg("#f0d6e0","#cf9ab0"),
+
+  /* ---------- Guaramirim ---------- */
+  cedupFachada: bg("#e6d8b0","#c9a860"),
+  salaEspecial: bg("#d8ecd0","#a8cf9a"),
+  viaVerde:  bg("#bfe0c0","#7fb87f"),
+  quadraViaVerde: bg("#cfe8a0","#9ac96a"),
+  corticeira: bg("#e0c2a0","#b98a5a"),
+  centro:    bg("#d0dce8","#8fa9c9"),
+  seleto:    bg("#f0e0a0","#d9a83e"),
+  prefeitura: bg("#e0d0d8","#b98aa0"),
+  estrada:   bg("#a9c9e0","#6a93c2"),
+  fazenda:   bg("#d9e8b0","#a9c96a"),
+  garagemMoto: bg("#c9c2b0","#8a7f6a"),
+  becoEscuro: bg("#3a3a4a","#1a1a24"),
+  guerraFinal: bg("#e0a870","#a03e2f"),
+};
+
+function line(cast, focus, spk, txt, capt){
+  return {cast, focus, spk, txt, caption:capt};
+}
+
+const SCRIPT = {};
+
+/* ---------- 1. INTRO — DEPOIS DO INTERCLASSE ---------- */
+SCRIPT.intro2 = {
+  label:"Casa do Rafael — dias depois",
+  bgimg:BG.quarto,
+  beats:[
+    line([], null, "narrator","Duas semanas depois do interclasse. Rafael virou uma pequena lenda no CEDUP — o cara que colou, correu, jogou bola e ainda sobreviveu pra contar história. Só que a paz durou pouco.","Quarto do Rafael"),
+    line(["rafael","rex"], "rafael", "rafael","Bora, Rex! Hoje o dia começa tranquilo. Sem prova, sem Carmen, sem drama. Só eu, a academia e um dia normal de CEDUP."),
+    line(["rafael","rex"], "rex", "rex","AU AU! (Rex late meio desconfiado, como se soubesse de algo que Rafael não sabe.)"),
+    {bg:BG.cozinha, cast:["fred","jef","chica","rafael"], focus:"jef", spk:"narrator", txt:"Na cozinha, Jef está com o jornal da cidade aberto, cara fechada — coisa rara pra ele.", caption:"Cozinha"},
+    line(["fred","jef","chica","rafael"], "jef", "jef","Rafael, senta aí um instante. Semana passada a prefeitura anunciou um 'projeto de revitalização' pra cidade inteira. Isso, no mundo dos negócios, geralmente significa alguém enchendo o bolso."),
+    line(["fred","jef","chica","rafael"], "fred", "fred","*voz mecânica, séria* CONFIRMO. Análise de padrão sugere risco elevado de corrupção sistêmica. Recomendo cautela, filho."),
+    line(["fred","jef","chica","rafael"], "chica", "chica","Gente, para de assustar o menino de manhã! Toma seu cupcake e vai pra escola, pintinho."),
+    line(["fred","jef","chica","rafael"], "rafael", "rafael","Relaxa, pai Jef. O que prefeito faz não tem nada a ver comigo. Meu problema hoje é decidir quantas séries de agachamento eu faço no intervalo."),
+    line(["fred","jef","chica","rafael"], "jef", "jef","Espero que sim, filho. Mas guarda essa conversa aí na cabeça, viu."),
+    {choice:true, txt:"Antes de sair de casa, Rafael pensa no assunto:", options:[
+      {label:"😎 Ignorar por enquanto — hoje é dia de foco na academia", effect:()=>{STATE.flags.posturaInicial="ignorar";}},
+      {label:"🤨 Prestar atenção nos boatos da cidade durante o dia", effect:()=>{STATE.flags.posturaInicial="atento"; STATE.friendship+=1;}}
+    ]},
+    {sceneEnd:true, goto:"salaNova"}
+  ]
+};
+
+/* ---------- 2. SALA NOVA — BEBER, EDUARDA, JAPONÊS, SOUSA ---------- */
+SCRIPT.salaNova = {
+  label:"Sala de aula do CEDUP",
+  bgimg:BG.salaHist,
+  beats:[
+    line(["rafael","everton","nicolas","remy","beber"], "beber", "beber","*senta do ladinho, super gentil, quase sussurrando* Bom dia, Rafael. Bom dia, Everton. Vocês dormiram bem?","Sala de aula"),
+    line(["rafael","everton","nicolas","remy","beber"], "everton", "everton","Bom dia, Beber. Sempre educado demais pra essa hora do dia, hein."),
+    line(["rafael","everton","nicolas","remy","beber"], "beber", "beber","*sorri manso* Eu gosto de começar o dia sendo gentil. O mundo já é duro o suficiente."),
+    line(["rafael","everton","nicolas","remy","beber"], "rafael", "rafael","(O Beber é tipo um golden retriever em forma de aluno. Todo mundo acha ele uma fofura.)"),
+    line(["rafael","everton","nicolas","remy","beber"], "nicolas", "nicolas","*ajeita óculos* Estatisticamente, Beber é a pessoa mais bem-educada dessa sala, com 97% de aprovação social. Eu tenho planilha disso também."),
+    line(["rafael","everton","nicolas","remy","beber"], "beber", "beber","*fica vermelho* Para, Nicolas, você vai me deixar sem graça..."),
+    line([], null, "narrator","Do outro lado da sala, Eduarda tenta puxar assunto com Remy — que todo mundo insiste em chamar de 'Japonês', mesmo ele sendo coreano, porque ninguém na escola nunca corrigiu isso e agora já pegou. Beber observa a cena de longe, discreto e apaixonado, sem coragem de chegar perto."),
+    line(["beber"], "beber", "beber","*suspira baixinho, olhando pra Eduarda* Um dia eu falo com ela. Um dia."),
+    line(["remy","eduarda","arthur"], "eduarda", "eduarda","*tentando puxar assunto* Então, Remy, você vai no churrasco desse fim de semana?"),
+    line(["remy","eduarda","arthur"], "remy", "remy","*nem escuta direito, olhando pro Arthur do outro lado da sala* Arthur! ARTHUR! Cara, você viu o lance de ontem no jogo? Vem cá!"),
+    line(["remy","eduarda","arthur"], "eduarda", "eduarda","*suspira, resignada* ...Eu também gostei do jogo de ontem, viu."),
+    line(["remy","eduarda","arthur"], "arthur", "arthur","*acena de longe, sem perceber nada* Fala, Japonês! Depois te conto a jogada!"),
+    line(["remy","eduarda","arthur"], "remy", "remy","*pra si mesmo, feliz* Ele me chamou de novo! Um dia eu explico que eu sou coreano, mas hoje não é esse dia."),
+    line(["rafael","everton","beber"], "rafael", "rafael","(Isso aqui é mais complicado que ligação em série de resistor. Beber gosta da Eduarda, a Eduarda gosta do Remy, e o Remy só quer saber do Arthur. E olha que o Remy nem percebeu ainda que é apelidado errado.)"),
+    line(["rafael","everton","beber"], "everton", "everton","Bem-vindo à sala mais dramática do CEDUP, meu consagrado."),
+    {bg:BG.corredor, cast:["sousa","danilo"], focus:"sousa", spk:"narrator", txt:"No corredor, um barulho: Samuel Sousa está prestes a brigar com alguém por causa de um lápis emprestado.", caption:"Corredor"},
+    line(["sousa","danilo","rafael","everton"], "sousa", "sousa","EU VOU TE ARREBENTAR SE VOCÊ NÃO ME DEVOLVER MEU LÁPIS AGORA MESMO!"),
+    line(["sousa","danilo","rafael","everton"], "danilo", "danilo","*rindo, super tranquilo* Relaxa, Sousa, o lápis tá aqui, óh. Ninguém roubou nada."),
+    line(["sousa","danilo","rafael","everton"], "sousa", "sousa","*pega o lápis, ainda tremendo de raiva* ...Tá. Desculpa. Foi mal."),
+    line(["sousa","danilo","rafael","everton"], "rafael", "rafael","Sousa, cara, você surta rápido demais."),
+    line(["sousa","danilo","rafael","everton"], "sousa", "sousa","Eu sei, eu sei. Só uma coisa me acalma de verdade: RPG de mesa. Se alguém rolar um d20 do meu lado eu viro outra pessoa."),
+    line(["sousa","danilo","rafael","everton"], "danilo", "danilo","*sorriso largo, ajeitando o cabelo* Um dia eu ainda ensino vocês dois a terem meu jeito tranquilo com o mundo. Idade e charme resolvem quase tudo."),
+    {sceneEnd:true, goto:"patioGustavo"}
+  ]
+};
+
+/* ---------- 3. PÁTIO — GUSTAVO E DONA MAROLA ---------- */
+SCRIPT.patioGustavo = {
+  label:"Pátio do CEDUP",
+  bgimg:BG.quadra,
+  beats:[
+    line(["gustavo","marola","rafael","everton"], "gustavo", "gustavo","*cadeira de rodas elétrica cantando pneu numa curva* EI! RAFAEL! O CAMPEÃO DO INTERCLASSE! Ouvi falar de você até lá na minha turma!","Pátio do CEDUP"),
+    line(["gustavo","marola","rafael","everton"], "rafael", "rafael","E aí, mano! Você é o Gustavo, né? Ouvi dizer que você é terror de corrida por aqui."),
+    line(["gustavo","marola","rafael","everton"], "gustavo", "gustavo","TERROR não, LENDA. Essa cadeira aqui tem motor que ninguém no CEDUP consegue acompanhar. Quer apostar corrida?"),
+    line(["gustavo","marola","rafael","everton"], "marola", "marola","*chega correndo atrás dele, ofegante* Gustavo! Eu pedi pra você não sair desafiando todo mundo pro corredor inteiro!"),
+    line(["gustavo","marola","rafael","everton"], "gustavo", "gustavo","Dona Marola, a senhora sabe que eu não consigo evitar. Corrida é minha essência."),
+    line(["gustavo","marola","rafael","everton"], "marola", "marola","*suspira, já acostumada* Ele é assim com todo mundo. Já desafiou até o zelador do prédio ao lado. Fica à vontade se quiser aceitar, Rafael, mas ele não facilita, viu."),
+    line(["gustavo","marola","rafael","everton"], "everton", "everton","Rafael, academia contra motor elétrico. Isso vai ser interessante."),
+    line(["gustavo","marola","rafael","everton"], "rafael", "rafael","Bora, Gustavo. Modo fogo contra modo motor. Só não chora quando eu ganhar."),
+    line(["gustavo","marola","rafael","everton"], "gustavo", "gustavo","CHORAR?! Rafael, eu já vim de casa preparado. Bora, na linha!"),
+    {sceneEnd:true, goto:"raceIntro"}
+  ]
+};
+
+/* ---------- 3B. CORRIDA CONTRA O GUSTAVO ---------- */
+SCRIPT.raceIntro = {
+  label:"Pátio do CEDUP — linha de largada",
+  bgimg:BG.quadra,
+  beats:[
+    line(["gustavo","marola","rafael","everton"], "marola", "marola","*ergue o braço* Em suas marcas... já!","Linha de largada"),
+    {minigame:"race", winGoto:"raceVitoria", loseGoto:"raceDerrota"},
+  ]
+};
+SCRIPT.raceVitoria = {
+  label:"Pátio do CEDUP",
+  bgimg:BG.quadra,
+  beats:[
+    {effect:()=>{STATE.flags.raceGanhou=true; STATE.friendship+=1;}},
+    line(["gustavo","marola","rafael"], "gustavo", "gustavo","*ofegante, mas sorrindo* ...Cara. CARA! Ninguém nunca tinha me vencido antes! Você é oficialmente digno de respeito.","Pátio do CEDUP"),
+    line(["gustavo","marola","rafael"], "rafael", "rafael","Modo fogo não perdoa nem motor elétrico, Gustavo."),
+    line(["gustavo","marola","rafael"], "marola", "marola","*aplaude, orgulhosa mesmo com a derrota do Gustavo* Isso foi emocionante! Vocês dois deviam competir em campeonato de verdade."),
+    line(["gustavo","marola","rafael"], "gustavo", "gustavo","Bora, Rafael, agora você é meu parceiro de corrida oficial. Se precisar de reforço em qualquer treta por aí, me chama."),
+    {sceneEnd:true, goto:"salaEspecialMarcos"}
+  ]
+};
+SCRIPT.raceDerrota = {
+  label:"Pátio do CEDUP",
+  bgimg:BG.quadra,
+  beats:[
+    {effect:()=>{STATE.flags.raceGanhou=false;}},
+    line(["gustavo","marola","rafael"], "gustavo", "gustavo","*cruza a linha primeiro, buzinando a cadeira* EEEEBAAAA! Mais um pra conta! Ninguém vence o Gustavo, Rafael!","Pátio do CEDUP"),
+    line(["gustavo","marola","rafael"], "rafael", "rafael","*ofegante* Essa cadeira sua é foguete disfarçado, Gustavo. Reconheço a derrota com honra."),
+    line(["gustavo","marola","rafael"], "marola", "marola","Ele treina isso desde muito cedo. Não se sinta mal, quase ninguém chega perto dele."),
+    line(["gustavo","marola","rafael"], "gustavo", "gustavo","Revanche uma hora, Rafael! Até lá, valeu a corrida!"),
+    {sceneEnd:true, goto:"salaEspecialMarcos"}
+  ]
+};
+
+/* ---------- 4. SALA ESPECIAL — TIA CHICA E MARCOS ---------- */
+SCRIPT.salaEspecialMarcos = {
+  label:"Sala de apoio do CEDUP",
+  bgimg:BG.salaEspecial,
+  beats:[
+    line(["tiachica","marcos","rafael","everton"], "tiachica", "tiachica","Rafael! Que bom que você passou aqui, o Marcos tava perguntando de você a manhã inteira.","Sala de apoio"),
+    line(["tiachica","marcos","rafael","everton"], "marcos", "marcos","*pula da cadeira, super animado* RAFAEL!!! Você é filho do Fred, do Jef E da Chica, né?? É verdade?? É VERDADE MESMO??"),
+    line(["tiachica","marcos","rafael","everton"], "rafael", "rafael","*ri* É verdade sim, Marcos. Os três lá em casa mesmo."),
+    line(["tiachica","marcos","rafael","everton"], "marcos", "marcos","EU AMO FNAF! Eu tenho todos os jogos, sei a lore inteira, e o Fred é literalmente o meu personagem favorito de todos os tempos!!"),
+    line(["tiachica","marcos","rafael","everton"], "tiachica", "tiachica","*sorri, carinhosa* Ele fala disso desde que soube que você estudava aqui, Rafael. Foi só saber e virou o assunto favorito da semana."),
+    line(["tiachica","marcos","rafael","everton"], "marcos", "marcos","Posso conhecer eles um dia?? PODE SER?? Eu prometo que levo meu caderno de desenho e mostro pro Fred como eu desenho ele!"),
+    {choice:true, txt:"Como Rafael responde ao pedido do Marcos?", options:[
+      {label:"🎉 Convidar ele pra ir lá em casa esse fim de semana", effect:()=>{STATE.flags.convidouMarcos=true; STATE.friendship+=1;}},
+      {label:"📅 Prometer organizar isso com calma, sem data marcada ainda", effect:()=>{STATE.flags.convidouMarcos=false;}}
+    ]},
+    line(["tiachica","marcos","rafael","everton"], "rafael","rafael", ()=> STATE.flags.convidouMarcos
+      ? "Com certeza, Marcos! Que tal esse fim de semana mesmo? Vou avisar meu pai Fred hoje à noite."
+      : "Com certeza, Marcos. Deixa eu organizar direitinho com meus pais e a gente combina uma data."),
+    line(["tiachica","marcos","rafael","everton"], "marcos", "marcos", ()=> STATE.flags.convidouMarcos
+      ? "*pula de alegria* ESSE FIM DE SEMANA?? Vou nem dormir de tão animado!"
+      : "*sorri, ansioso, mas paciente* Tudo bem, eu espero! Vou preparar meu caderno de desenho enquanto isso."),
+    line(["tiachica","marcos","rafael","everton"], "everton", "everton","(O Marcos entende mais de lore de FNAF do que eu entendo de acorde.)"),
+    line(["tiachica","marcos","rafael","everton"], "tiachica", "tiachica","Obrigada por ser gentil com ele, Rafael. Nem todo mundo tem paciência, mas o Marcos é um dos alunos mais carinhosos que eu já cuidei."),
+    line(["tiachica","marcos","rafael","everton"], "marcos", "marcos","Tia Chica é a melhor professora do mundo! Segunda melhor 'Chica' que eu conheço, atrás só da Chica de verdade do jogo!"),
+    line(["tiachica","marcos","rafael","everton"], "tiachica", "tiachica","*ri* Eu aceito o segundo lugar com orgulho, viu."),
+    {sceneEnd:true, goto:"garagemKennedy"}
+  ]
+};
+
+/* ---------- 5. GARAGEM — KENNEDY, VITOR MÁQUINA E PORTELINHA ---------- */
+SCRIPT.garagemKennedy = {
+  label:"Garagem de motos, perto do CEDUP",
+  bgimg:BG.garagemMoto,
+  beats:[
+    line(["kennedy","vitormaquina","portelinha","rafael","everton"], "kennedy", "kennedy","*encostado numa moto brilhante, capacete debaixo do braço* E aí, veteranos do interclasse. Ouvimos falar de vocês até na nossa turma.","Garagem de motos"),
+    line(["kennedy","vitormaquina","portelinha","rafael","everton"], "vitormaquina", "vitormaquina","*com as mãos sujas de graxa, mexendo no motor* Essa moto tava fazendo um barulho estranho, mas já ajeitei. Motor tá cantando lindo agora."),
+    line(["kennedy","vitormaquina","portelinha","rafael","everton"], "rafael", "rafael","Vocês são o Kennedy e o Vitor Máquina, né? Ouvi falar que vocês são os 'motoqueiros secretos' do CEDUP."),
+    line(["kennedy","vitormaquina","portelinha","rafael","everton"], "kennedy", "kennedy","*sorriso de canto* Secreto é força de expressão. Todo mundo sabe, só finge que não sabe. É mais estiloso assim."),
+    line(["kennedy","vitormaquina","portelinha","rafael","everton"], "portelinha", "portelinha","*aparece correndo, mochila balançando* Gente, gente, será que eu troco de escola de novo? Fiquei pensando a noite toda."),
+    line(["kennedy","vitormaquina","portelinha","rafael","everton"], "everton", "everton","Cara, você já saiu do CEDUP CINCO vezes. Você sempre volta."),
+    line(["kennedy","vitormaquina","portelinha","rafael","everton"], "portelinha", "portelinha","EU SEI! Mas dessa vez pode ser diferente! Ou não. Não sei. Deixa eu pensar mais um pouco."),
+    line(["kennedy","vitormaquina","portelinha","rafael","everton"], "kennedy", "kennedy","*bate no ombro do Portelinha, resignado* Ele é meu parceiro inseparável desde pequeno. Só que ele muda de ideia mais rápido que eu troco de marcha."),
+    line(["kennedy","vitormaquina","portelinha","rafael","everton"], "vitormaquina", "vitormaquina","Se precisar de carona por Guaramirim, Rafael, é só chamar a gente. Conhecemos cada beco da cidade."),
+    line(["kennedy","vitormaquina","portelinha","rafael","everton"], "rafael", "rafael","Anotado. Pode ser que eu precise mais cedo do que imagino."),
+    {sceneEnd:true, goto:"aulaWellington"}
+  ]
+};
+
+/* ---------- 6. AULA DO WELLINGTON ---------- */
+SCRIPT.aulaWellington = {
+  label:"Sala de mecânica do CEDUP",
+  bgimg:BG.salaMat,
+  beats:[
+    line(["wellington","rafael","everton","nicolas"], "wellington", "wellington","*voz grave, jaqueta de couro por baixo do jaleco de professor* Bom dia, turma. Hoje é aula de mecânica básica. Motor não perdoa erro, então prestem atenção.","Sala de mecânica"),
+    line(["wellington","rafael","everton","nicolas"], "nicolas", "nicolas","*sussurra* O professor Wellington sempre parece que tá prestes a sair correndo pra algum lugar urgente."),
+    line(["wellington","rafael","everton","nicolas"], "everton", "everton","*sussurra de volta* Verdade. E aquela jaqueta de couro por baixo do jaleco é... suspeito, no mínimo."),
+    line(["wellington","rafael","everton","nicolas"], "wellington", "wellington","*sem nem olhar pra trás* Ouvi isso, Everton. E sim, eu ando de moto. Isso é crime agora?"),
+    line(["wellington","rafael","everton","nicolas"], "rafael", "rafael","Não, professor! Só achamos o estilo do senhor... intenso."),
+    line(["wellington","rafael","everton","nicolas"], "wellington", "wellington","*meio sorriso, quase triste* Vocês não fazem ideia do quanto. Agora, abram o material, capítulo 3."),
+    line(["wellington","rafael","everton","nicolas"], "nicolas", "nicolas","(Ele desviou do assunto rápido demais. Isso vai pra minha planilha de 'coisas estranhas do CEDUP'.)"),
+    {sceneEnd:true, goto:"julioEstranho"}
+  ]
+};
+
+/* ---------- 7. JULIO ESTRANHO ---------- */
+SCRIPT.julioEstranho = {
+  label:"Corredor do CEDUP",
+  bgimg:BG.corredor,
+  beats:[
+    line(["julio","rafael","everton"], "julio", "julio","*andando rápido, sem o bom humor de sempre, quase esbarra em Rafael* Ah! Rafael! Desculpa, eu... eu não te vi.","Corredor do CEDUP"),
+    line(["julio","rafael","everton"], "rafael", "rafael","Professor Julio? O senhor tá bem? Cadê a energia de sempre?"),
+    line(["julio","rafael","everton"], "julio", "julio","*força um sorriso* Tô ótimo! Só... correria. Muita correria. Ah, e antes que eu esqueça: como vai o Rafael, hein? Já pensou em jogar futsal como o Calebe jogou na base do Jaraguá?"),
+    line(["julio","rafael","everton"], "everton", "everton","(Ele tá falando do Calebe igual sempre, mas a voz tá tremendo. Isso é estranho.)"),
+    {choice:true, txt:"Como Rafael reage?", options:[
+      {label:"🤝 Insistir com carinho pra ele se abrir", effect:()=>{STATE.flags.julioAbordagem="carinho"; STATE.friendship+=1;}},
+      {label:"🕵️ Deixar quieto por enquanto e investigar por fora", effect:()=>{STATE.flags.julioAbordagem="investigar";}}
+    ]},
+    line(["julio","rafael","everton"], "rafael","rafael", ()=> STATE.flags.julioAbordagem==="carinho"
+      ? "Professor, sério, se precisar de alguma coisa, é só falar. A gente tá aqui."
+      : "(Vou deixar ele respirar por agora. Mas eu vou descobrir o que tá acontecendo, de um jeito ou de outro.)"),
+    line(["julio","rafael","everton"], "julio", "julio","*hesita por um segundo, quase fala algo, mas se contém* ...Obrigado, Rafael. De verdade. Mas isso aqui eu preciso resolver sozinho, por enquanto."),
+    line(["julio","rafael","everton"], "julio", "julio","*sai andando rápido de novo, olhando pros dois lados do corredor como se estivesse com medo de algo*"),
+    line(["julio","rafael","everton"], "rafael", "rafael","(Isso não foi normal. Nem um pouco.)"),
+    line(["julio","rafael","everton"], "everton", "everton","Guarda isso aí. Alguma coisa tá acontecendo com o professor Julio, e não é coisa boa."),
+    {sceneEnd:true, goto:"interclasseCedupIntro"}
+  ]
+};
+
+/* ---------- 7B. INTERCLASSE DO CEDUP — ANÚNCIO ---------- */
+SCRIPT.interclasseCedupIntro = {
+  label:"Pátio do CEDUP",
+  bgimg:BG.quadra,
+  beats:[
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "julio", "julio","*megafone na mão, energia de volta por um instante* ATENÇÃO, CEDUP! Hoje é dia de Interclasse! Turma 303 contra turma 203, no basquete E no futebol!","Pátio do CEDUP"),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "nicolas", "nicolas","*ajeita óculos* Pra quem não sabe: nossa turma é a 303. A galera do Kennedy e do Vitor Máquina é a 203, um ano abaixo da gente."),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "remy", "remy","E as turmas 101, 102, 103 e 201? Ninguém nunca fala delas."),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "nicolas", "nicolas","Existem, tecnicamente. Só não tem ninguém de relevante narrativa matriculado lá, aparentemente. Mistério estatístico."),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "everton", "everton","*ri* Isso foi muito quarta-parede da sua parte, Nicolas."),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "julio", "julio","Enfim! 303 contra 203, basquete primeiro, futebol depois. Bora, moçada, defendam a honra da nossa turma!"),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "sousa", "sousa","*já tremendo, dado na mão apertado com força* ...Basquete não. QUALQUER coisa menos basquete."),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "rafael", "rafael","Sousa? Você tá bem?"),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "sousa", "sousa","*respiração acelerada* Vocês não sabem o que é basquete pra mim. NINGUÉM sabe o que é basquete pra mim."),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "everton", "everton","Cara, é só um jogo."),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "sousa", "sousa","*explode* SÓ UM JOGO?! Na quinta série eu tomei um airball na frente da escola INTEIRA, a bola nem tocou no aro, e até HOJE tem gente que me chama de 'Sousa Vento'! EU ODEIO BASQUETE COM CADA CÉLULA DO MEU CORPO!"),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "sousa", "sousa","*pega os dados de RPG, mãos tremendo* Preciso rolar um dado. Preciso rolar um dado AGORA."),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "nicolas", "nicolas","Estatisticamente, isso explica 100% dos surtos de raiva do Sousa desde que eu o conheço. Trauma de infância documentado."),
+    line(["julio","rafael","everton","nicolas","remy","sousa"], "sousa", "sousa","*respira fundo, rolando o dado repetidamente na mão* Eu vou ficar aqui. Na arquibancada. Só assistindo. Sem jogar. NUNCA MAIS jogando."),
+    {sceneEnd:true, goto:"interclasseCedupBasquete"}
+  ]
+};
+
+/* ---------- 7C. INTERCLASSE — BASQUETE 303 x 203 ---------- */
+SCRIPT.interclasseCedupBasquete = {
+  label:"Quadra do CEDUP — Interclasse",
+  bgimg:BG.quadraFinal,
+  beats:[
+    line(["rafael","everton","kennedy","vitormaquina","sousa"], "kennedy", "kennedy","*capacete debaixo do braço, sorriso confiante* 203 não vim aqui só de moto, não. Bola também é com a gente.","Quadra do CEDUP — Interclasse"),
+    line(["rafael","everton","kennedy","vitormaquina","sousa"], "sousa", "sousa","*da arquibancada, gritando* VAI, 303! MAS SEM ARREMESSO ARRISCADO, VÃO DE PERTO, VÃO DE PERTO!"),
+    {minigame:"bball", enemyKey:"kennedy", enemyLabel:"Turma 203 (Kennedy & Vitor Máquina)", target:11, playerBonus:0, enemyBonus:0, intro:"Interclasse CEDUP — 303 x 203! Primeiro a", playerLabel:"Turma 303", winGoto:"interclasseCedupBasqueteVitoria", loseGoto:"interclasseCedupBasqueteDerrota"},
+  ]
+};
+SCRIPT.interclasseCedupBasqueteVitoria = {
+  label:"Quadra do CEDUP",
+  bgimg:BG.quadraFinal,
+  beats:[
+    {effect:()=>{STATE.friendship+=1;}},
+    line(["rafael","everton","kennedy","sousa"], "sousa", "sousa","*pula da arquibancada, eufórico* ISSO AÍÍÍ! 303 CAMPEÃO! Eu nem preciso jogar pra sentir que me vinguei do airball da quinta série!","Quadra do CEDUP"),
+    line(["rafael","everton","kennedy","sousa"], "kennedy", "kennedy","*aceita a derrota numa boa* Boa, 303. Ano que vem a gente busca a revanche."),
+    {sceneEnd:true, goto:"interclasseCedupFutebolIntro"}
+  ]
+};
+SCRIPT.interclasseCedupBasqueteDerrota = {
+  label:"Quadra do CEDUP",
+  bgimg:BG.quadraFinal,
+  beats:[
+    line(["rafael","everton","kennedy","sousa"], "sousa", "sousa","*grita da arquibancada, quase chorando de raiva* NÃOOOO! EU SABIA! BASQUETE É MALDITO! EU AVISEI PRA JOGAREM DE PERTO!","Quadra do CEDUP"),
+    line(["rafael","everton","kennedy","sousa"], "kennedy", "kennedy","*ri, sem maldade* Relaxa, foi só um jogo, Sousa."),
+    line(["rafael","everton","kennedy","sousa"], "sousa", "sousa","*rolando o dado freneticamente* SÓ UM JOGO ele diz. Preciso de uma sessão de RPG de emergência depois disso."),
+    {sceneEnd:true, goto:"interclasseCedupFutebolIntro"}
+  ]
+};
+
+/* ---------- 7D. INTERCLASSE — FUTEBOL 303 x 203 ---------- */
+SCRIPT.interclasseCedupFutebolIntro = {
+  label:"Campo do CEDUP",
+  bgimg:BG.quadra,
+  beats:[
+    line(["vitormaquina","rafael","everton","sousa"], "vitormaquina", "vitormaquina","*ajeitando a chuteira* Bola no chão agora. Vamo ver se vocês defendem tão bem quanto atacam.","Campo do CEDUP"),
+    line(["vitormaquina","rafael","everton","sousa"], "sousa", "sousa","*já mais calmo, ainda com o dado na mão* Futebol eu aguento. Foi só o basquete que me quebrou por dentro."),
+    line([], null, "narrator","Disputa de pênaltis decide o jogo: 303 contra 203. Primeiro a marcar 3 gols na disputa leva a taça do interclasse."),
+    {minigame:"futebol", enemyKey:"vitormaquina", enemyLabel:"Turma 203 (Vitor Máquina)", target:3, enemyBonus:0.15, playerLabel:"Turma 303", winGoto:"interclasseCedupFutebolVitoria", loseGoto:"interclasseCedupFutebolDerrota"},
+  ]
+};
+SCRIPT.interclasseCedupFutebolVitoria = {
+  label:"Campo do CEDUP",
+  bgimg:BG.quadra,
+  beats:[
+    {effect:()=>{STATE.friendship+=1; STATE.flags.interclasseCedupResultado="dobradinha";}},
+    line(["rafael","everton","vitormaquina","sousa"], "vitormaquina", "vitormaquina","*aperta a mão de Rafael, respeitoso* Dobradinha, hein. Basquete e futebol. Vocês mereceram.","Campo do CEDUP"),
+    line(["rafael","everton","vitormaquina","sousa"], "sousa", "sousa","MELHOR DIA DA MINHA VIDA! E olha que nem precisei chegar perto de uma bola de basquete!"),
+    {sceneEnd:true, goto:"saidaCedup"}
+  ]
+};
+SCRIPT.interclasseCedupFutebolDerrota = {
+  label:"Campo do CEDUP",
+  bgimg:BG.quadra,
+  beats:[
+    line(["rafael","everton","vitormaquina","sousa"], "vitormaquina", "vitormaquina","Boa disputa. Time parelho esse ano, viu.","Campo do CEDUP"),
+    line(["rafael","everton","vitormaquina","sousa"], "sousa", "sousa","Perder no futebol eu suporto numa boa. É só no basquete que eu viro outra pessoa."),
+    {sceneEnd:true, goto:"saidaCedup"}
+  ]
+};
+
+/* ---------- 8. SAÍDA DO CEDUP — RUMO A GUARAMIRIM ---------- */
+SCRIPT.saidaCedup = {
+  label:"Portão do CEDUP",
+  bgimg:BG.cedupFachada,
+  beats:[
+    line(["rafael","everton","nicolas","remy"], "narrator", "narrator","O sinal da última aula toca. Mas em vez de ir pra casa, o grupo decide dar uma volta pela cidade — tem clima estranho no ar, e ninguém quer ir embora sem entender o que tá rolando.","Portão do CEDUP"),
+    line(["rafael","everton","nicolas","remy"], "remy", "remy","Eu perguntei pro ChatGPT o que pode deixar um professor tão nervoso assim. Ele deu uma lista de 40 possibilidades. Nenhuma ajudou muito."),
+    line(["rafael","everton","nicolas","remy"], "nicolas", "nicolas","Estatisticamente, quando um adulto confiável fica nervoso do nada, em 80% dos casos tem dinheiro ou ameaça envolvida."),
+    line(["rafael","everton","nicolas","remy"], "everton", "everton","Bora dar uma volta por Guaramirim, então. Sentir o clima da cidade."),
+    line(["rafael","everton","nicolas","remy"], "rafael", "rafael","Bora. Primeira parada: Via Verde. Ouvi dizer que tem um pessoal lá que gosta de zoar quem passa perto da quadra."),
+    {sceneEnd:true, goto:"viaVerdeChegada"}
+  ]
+};
+
+/* ---------- 9. VIA VERDE — STEVE, IRMÃO DO STEVE E DOMINICANO ---------- */
+SCRIPT.viaVerdeChegada = {
+  label:"Via Verde, Guaramirim",
+  bgimg:BG.viaVerde,
+  beats:[
+    line(["steve","irmaosteve","dominicano","rafael","everton","nicolas"], "steve", "steve","*peitoral estufado, camiseta regata mesmo no frio* Opa, olha só quem apareceu na Via Verde. O time do CEDUP veio desfilar o troféu?","Via Verde, Guaramirim"),
+    line(["steve","irmaosteve","dominicano","rafael","everton","nicolas"], "rafael", "rafael","Só de passagem, mas se você quiser treta, eu topo qualquer parada, mano."),
+    line(["steve","irmaosteve","dominicano","rafael","everton","nicolas"], "irmaosteve", "irmaosteve","*mais calmo que o irmão, analisando* Meu irmão adora provocar, mas ele não é bobo. Se vocês jogam bem mesmo, a gente respeita."),
+    line(["steve","irmaosteve","dominicano","rafael","everton","nicolas"], "dominicano", "dominicano","*sorriso enorme, já quicando a bola* Ei, ei! Bora jogar então! Aqui na Via Verde a gente ama um bom jogo, sério mesmo!"),
+    line(["steve","irmaosteve","dominicano","rafael","everton","nicolas"], "steve", "steve","3 contra 3, até 11 pontos. Vale cesta de 2 e de 3. Quem chegar primeiro, ganha o respeito da quadra."),
+    line(["steve","irmaosteve","dominicano","rafael","everton","nicolas"], "nicolas", "nicolas","*já calculando* Estatisticamente, arremesso de 2 é mais seguro, mas de 3 fecha o jogo mais rápido. Escolham com sabedoria."),
+    line(["steve","irmaosteve","dominicano","rafael","everton","nicolas"], "rafael", "rafael","Bora, Everton, Nicolas. Modo fogo na quadra da Via Verde!"),
+    {sceneEnd:true, goto:"viaVerdeJogo"}
+  ]
+};
+SCRIPT.viaVerdeJogo = {
+  label:"Quadra da Via Verde",
+  bgimg:BG.quadraViaVerde,
+  beats:[
+    line([], null, "narrator","Bola ao alto. Primeiro time a chegar a 11 pontos ganha o respeito de toda a Via Verde.", "Quadra da Via Verde"),
+    {minigame:"bball", enemyKey:"steve", enemyLabel:"Steve & Cia (Via Verde)", target:11, winGoto:"viaVerdeVitoria", loseGoto:"viaVerdeDerrota"},
+  ]
+};
+SCRIPT.viaVerdeVitoria = {
+  label:"Quadra da Via Verde",
+  bgimg:BG.quadraViaVerde,
+  beats:[
+    {effect:()=>{STATE.flags.viaVerdeGanhou=true; STATE.friendship+=1;}},
+    line(["steve","irmaosteve","dominicano","rafael"], "steve", "steve","*mãos na cintura, sem graça, mas sorrindo* ...Beleza. Vocês jogam mesmo. Respeito.","Quadra da Via Verde"),
+    line(["steve","irmaosteve","dominicano","rafael"], "dominicano", "dominicano","Que jogo bom, sério! Vocês são gente boa, viu! Podem voltar quando quiser!"),
+    line(["steve","irmaosteve","dominicano","rafael"], "irmaosteve", "irmaosteve","Se precisarem de reforço por aqui, é só chamar. A Via Verde não esquece quem vem com respeito."),
+    {sceneEnd:true, goto:"corticeiraChegada"}
+  ]
+};
+SCRIPT.viaVerdeDerrota = {
+  label:"Quadra da Via Verde",
+  bgimg:BG.quadraViaVerde,
+  beats:[
+    {effect:()=>{STATE.flags.viaVerdeGanhou=false;}},
+    line(["steve","irmaosteve","dominicano","rafael"], "steve", "steve","*ri, gostando de ganhar* Aí sim! Via Verde não perde fácil, CEDUP. Voltem quando treinarem mais.","Quadra da Via Verde"),
+    line(["steve","irmaosteve","dominicano","rafael"], "dominicano", "dominicano","Foi um jogo bom mesmo assim! Sem ressentimento, tá bom?"),
+    line(["steve","irmaosteve","dominicano","rafael"], "rafael", "rafael","Sem ressentimento nenhum. Vamos voltar mais fortes um dia."),
+    {sceneEnd:true, goto:"corticeiraChegada"}
+  ]
+};
+
+/* ---------- 10. CORTICEIRA — DANILO E A TURMA DO SOUSA ---------- */
+SCRIPT.corticeiraChegada = {
+  label:"Bairro Corticeira, Guaramirim",
+  bgimg:BG.corticeira,
+  beats:[
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*acena de longe, super à vontade* E aí, pessoal! Bem-vindos à Corticeira, o bairro mais gente boa de Guaramirim.","Bairro Corticeira"),
+    line(["danilo","sousa","rafael","everton"], "sousa", "sousa","*já sentado numa mesa com dados de RPG espalhados* Rafael! Vem jogar uma sessão com a gente, tá tranquilo hoje."),
+    line([], null, "narrator","Danilo é praticamente uma instituição na Corticeira. Todo mundo conhece, todo mundo cumprimenta, e ele sempre tem uma conversa mole na ponta da língua pra qualquer pessoa — cliente de bar, senhora da padaria, guri de dez anos, não importa."),
+    {choice:true, txt:"Rafael repara no jeito do Danilo. O que ele pensa?", options:[
+      {label:"😏 'Esse cara com certeza vive de charme puro'", effect:()=>{STATE.flags.olharSobreDanilo="charme";}},
+      {label:"🤔 'Será que tem alguma coisa por trás de tanto carisma?'", effect:()=>{STATE.flags.olharSobreDanilo="curiosidade";}}
+    ]},
+    line(["danilo","sousa","rafael","everton"], "rafael","rafael", ()=> STATE.flags.olharSobreDanilo==="charme"
+      ? "(Esse cara com certeza vive de charme puro. Deve saber o nome de cada morador daqui.)"
+      : "(Tem uma cara de quem sorri demais pra ninguém perguntar como ele tá de verdade. Será que tem alguma coisa por trás disso?)"),
+    line(["danilo","sousa","rafael","everton"], "rafael", "rafael","Capaz, Sousa, mas hoje eu tô numa missão de investigação. O professor Julio tá estranho."),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*fica sério de repente* Julio? Professor de educação física, aquele gente boa?"),
+    line(["danilo","sousa","rafael","everton"], "everton", "everton","Esse mesmo. Você sabe de alguma coisa, Danilo?"),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*baixa a voz* Ouvi um boato aqui na Corticeira. Uns caras estranhos, de terno, andando com o pessoal da prefeitura, perguntando sobre professor de escola pública. Não gostei nada disso."),
+    line(["danilo","sousa","rafael","everton"], "sousa", "sousa","*aperta os punhos, quase irritado* Se envolveram o Julio numa roubalheira, eu vou... eu vou... respira, Sousa. Rola um d20. Foco."),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","Calma, campeão. A gente ainda não sabe de nada com certeza."),
+    line(["danilo","sousa","rafael","everton"], "everton", "everton","Danilo, sério, como você sabe de tudo que rola nesse bairro? Você tem contato em todo canto."),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*ri, meio de lado* Charme abre porta, Everton. Eu converso com todo mundo, escuto todo mundo, e nunca esqueço um favor que devo ou que me devem. É basicamente meu trabalho de honra aqui na Corticeira."),
+    line(["danilo","sousa","rafael","everton"], "sousa", "sousa","*baixinho, só pros dois* Ele fala assim rindo, mas foi ele que segurou a barra financeira de três famílias daqui quando perderam emprego ano passado. Ninguém sabe direito como ele fez, só sabe que ajudou."),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*ouve, fica sem graça pela primeira vez* Sousa, não expõe as pessoas assim, cara."),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*volta ao tom brincalhão rápido demais, cobrindo o desconforto* Enfim! Charme é meu jeito de manter esse bairro de pé, um favor de cada vez. Ninguém aqui passa fome se eu puder evitar."),
+    line(["danilo","sousa","rafael","everton"], "rafael", "rafael","(Isso explica bastante coisa. Ele não é só um mala popular, ele é tipo... a rede de apoio informal daqui.)"),
+    line(["danilo","sousa","rafael","everton"], "rafael", "rafael","Precisamos ir até o centro. Se tem prefeitura envolvida, é lá que a resposta começa."),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","Antes de ir, que tal soltar a tensão com uma pelada rápida? Sempre ajuda a pensar melhor depois."),
+    {choice:true, txt:"O que Rafael decide fazer?", options:[
+      {label:"🏀 Topar uma pelada rápida com o Danilo antes de seguir viagem", effect:()=>{STATE.flags.jogouCorticeira=true;}},
+      {label:"🚶 Ir direto pro centro, sem tempo a perder", effect:()=>{STATE.flags.jogouCorticeira=false;}}
+    ]},
+    {sceneEnd:true, goto:()=> STATE.flags.jogouCorticeira ? "corticeiraJogo" : "centroSeleto"}
+  ]
+};
+
+/* ---------- 10B. PELADA AMISTOSA NA CORTICEIRA ---------- */
+SCRIPT.corticeiraJogo = {
+  label:"Quadra da Corticeira",
+  bgimg:BG.corticeira,
+  beats:[
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","Bora, sem pressão, só pra espairecer. Primeiro a 11 ganha o direito de zoar o outro o resto do dia.","Quadra da Corticeira"),
+    line(["danilo","sousa","rafael","everton"], "sousa", "sousa","*rolando um dado antes de jogar, ritual pessoal* Isso aqui me acalma mais que RPG às vezes. Bora."),
+    {minigame:"bball", enemyKey:"danilo", enemyLabel:"Danilo & Sousa (Corticeira)", target:11, playerBonus:0.06, enemyBonus:-0.04, intro:"Pelada sem pressão! Primeiro a chegar a", winGoto:"corticeiraJogoVitoria", loseGoto:"corticeiraJogoDerrota"},
+  ]
+};
+SCRIPT.corticeiraJogoVitoria = {
+  label:"Quadra da Corticeira",
+  bgimg:BG.corticeira,
+  beats:[
+    {effect:()=>{STATE.friendship+=1;}},
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*rindo, sem chateação nenhuma* Beleza, dessa vez vocês levaram. Zoa à vontade, ganhei o direito de perder com estilo.","Quadra da Corticeira"),
+    line(["danilo","sousa","rafael","everton"], "sousa", "sousa","Foi bom jogar sem ficar puto uma vez sequer. Progresso pessoal, anotem aí."),
+    line(["danilo","sousa","rafael","everton"], "rafael", "rafael","Danilo, posso te perguntar uma coisa séria rapidinho?"),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*ergue a sobrancelha, curioso* Pode. Raro te ver sério assim."),
+    line(["danilo","sousa","rafael","everton"], "rafael", "rafael","Por que você se preocupa tanto com todo mundo daqui? Isso não é só charme, é outra coisa."),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*perde um pouco do sorriso de propósito, olha pro chão* ...Meu pai foi embora quando eu tinha oito anos. Minha mãe segurou a casa sozinha com ajuda dos vizinhos, comida emprestada, conta dividida. A Corticeira inteira criou eu, de um jeito meio torto."),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","Desde então eu decidi que, se um dia eu pudesse retribuir isso, eu ia retribuir em dobro. Charme é só a embalagem. O favor é o presente de verdade."),
+    line(["danilo","sousa","rafael","everton"], "rafael", "rafael","Cara... eu não esperava essa resposta."),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*sorriso volta, mas mais sincero dessa vez* Ninguém espera. É por isso que funciona. Agora esquece que eu falei isso e vamos salvar essa cidade, hein?"),
+    {sceneEnd:true, goto:"centroSeleto"}
+  ]
+};
+SCRIPT.corticeiraJogoDerrota = {
+  label:"Quadra da Corticeira",
+  bgimg:BG.corticeira,
+  beats:[
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*sorriso convencido, ajeitando o cabelo* Relaxa, campeão, nem todo mundo nasceu pra ganhar de mim na quadra.","Quadra da Corticeira"),
+    line(["danilo","sousa","rafael","everton"], "rafael", "rafael","Sem ressentimento. A gente tinha mais coisa importante na cabeça mesmo."),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*fica sério de repente, baixa a voz* Fala sério com aquele negócio do Julio, viu. Se envolveram um professor bom nisso, é porque a coisa é feia mesmo. Eu cresci vendo gente boa dessa cidade ser passada pra trás por quem tem poder."),
+    line(["danilo","sousa","rafael","everton"], "rafael", "rafael","Você fala isso com peso. Aconteceu contigo?"),
+    line(["danilo","sousa","rafael","everton"], "danilo", "danilo","*suspira* Minha família, décadas atrás. Por isso eu conheço todo mundo aqui, ajudo todo mundo que posso — é minha forma de garantir que a Corticeira nunca mais passe por isso sozinha."),
+    line(["danilo","sousa","rafael","everton"], "rafael", "rafael","(Tem muito mais camada nesse cara do que eu imaginava.)"),
+    {sceneEnd:true, goto:"centroSeleto"}
+  ]
+};
+
+/* ---------- 11. CENTRO / SELETO — PRIMEIRO CONTATO COM O PREFEITO ---------- */
+SCRIPT.centroSeleto = {
+  label:"Praça do Seleto, centro de Guaramirim",
+  bgimg:BG.seleto,
+  beats:[
+    line(["rafael","everton","nicolas","remy"], "narrator", "narrator","O grupo chega ao Seleto, a quadra e praça principal da cidade. Faixas enormes com o rosto sorridente do prefeito Xoxodini cobrem os postes: 'GUARAMIRIM NO RUMO CERTO — PREFEITO XOXODINI'.","Praça do Seleto"),
+    line(["prefeito","capanga","rafael","everton","nicolas","remy"], "prefeito", "prefeito","*em cima de um palanque improvisado, microfone na mão, sorriso grande demais* Povo de Guaramirim! Em breve, o Seleto vai ganhar uma reforma HISTÓRICA, paga com muito carinho pelo seu prefeito!","Praça do Seleto"),
+    line(["prefeito","capanga","rafael","everton","nicolas","remy"], "nicolas", "nicolas","*sussurra* 'Paga com carinho' é uma forma curiosa de dizer 'com dinheiro público', não?"),
+    line(["prefeito","capanga","rafael","everton","nicolas","remy"], "remy", "remy","Ele fala igual gente que aprendeu a sorrir num curso de vendas."),
+    line(["prefeito","capanga","rafael","everton","nicolas","remy"], "prefeito", "prefeito","*desce do palanque, esbarra em Rafael sem nem olhar* Com licença, moleque."),
+    {choice:true, txt:"Como Rafael reage ao esbarrão grosseiro?", options:[
+      {label:"😏 Revidar na hora: 'Moleque é o pai, doutor'", effect:()=>{STATE.flags.reacaoPrefeito="revidar";}},
+      {label:"🧊 Engolir e ficar de olho, sem dar motivo pra confusão ainda", effect:()=>{STATE.flags.reacaoPrefeito="observar"; STATE.friendship+=1;}}
+    ]},
+    line(["prefeito","capanga","rafael","everton","nicolas","remy"], "rafael","rafael", ()=> STATE.flags.reacaoPrefeito==="revidar"
+      ? "Moleque é o pai, doutor."
+      : "(Vou engolir essa por enquanto. Não é a hora de dar motivo pra confusão.)"),
+    line(["prefeito","capanga","rafael","everton","nicolas","remy"], "prefeito", "prefeito", ()=> STATE.flags.reacaoPrefeito==="revidar"
+      ? "*para, vira devagar, olhar frio por baixo do sorriso* ...Engraçadinho. Guarda essa língua afiada, moleque. Guaramirim tá prestes a mudar de dono, e eu não tenho paciência pra piadinha de adolescente."
+      : "*nem percebe a tensão contida de Rafael, já seguindo em frente* Guaramirim tá prestes a mudar de dono, moleque. É bom se acostumar."),
+    line(["prefeito","capanga","rafael","everton","nicolas","remy"], "capanga", "capanga","*se aproxima, óculos escuros, terno apertado* O senhor prefeito não gosta de ser contrariado em público."),
+    line(["prefeito","capanga","rafael","everton","nicolas","remy"], "everton", "everton","*puxa Rafael pelo braço* Vamos embora, cara. Isso aqui não tá cheirando bem."),
+    line(["prefeito","capanga","rafael","everton","nicolas","remy"], "rafael", "rafael","(De dono? Ele falou 'mudar de dono'. Isso não é discurso de político normal.)"),
+    {sceneEnd:true, goto:"cameoBrainrot"}
+  ]
+};
+
+/* ---------- 11B. CAMEO ALEATÓRIO — BRR BRR PATAPIM E TUNG TUNG TUNG SAHUR ---------- */
+SCRIPT.cameoBrainrot = {
+  label:"Beco atrás da praça do Seleto",
+  bgimg:BG.becoEscuro,
+  beats:[
+    line(["patapim","sahur","rafael","everton"], "patapim", "patapim","*sai de trás de uma lixeira, andando em duas pernas de tênis, sem explicação nenhuma* Brr brr patapim... patapim... brr brr...","Beco atrás da praça"),
+    line(["patapim","sahur","rafael","everton"], "everton", "everton","*para no meio do caminho, olhando pro nada* ...Rafael, você também tá vendo isso ou eu bati a cabeça em algum lugar?"),
+    line(["patapim","sahur","rafael","everton"], "sahur", "sahur","*aparece do outro lado, tocando um tambor invisível* Tung tung tung tung tung Sahur... tung tung tung tung tung Sahur..."),
+    line(["patapim","sahur","rafael","everton"], "rafael", "rafael","(Eu não sei quem são vocês dois nem por que vocês existem, mas eu respeito a dedicação.)"),
+    line(["patapim","sahur","rafael","everton"], "patapim", "patapim","*aponta pro centro da cidade, sério de repente, quase profético* Brr... prefeito... brr brr... perigo... patapim."),
+    line(["patapim","sahur","rafael","everton"], "sahur", "sahur","*bate o tambor invisível mais forte, confirmando* Tung tung... Sahur concorda... tung tung... cuidado."),
+    line(["patapim","sahur","rafael","everton"], "everton", "everton","Eles literalmente só falam o próprio nome, mas de alguma forma eu entendi o recado."),
+    line(["patapim","sahur","rafael","everton"], "rafael", "rafael","Valeu, guerreiros. Vamos com cuidado então."),
+    line(["patapim","sahur","rafael","everton"], "narrator", "narrator","Tão de repente quanto apareceram, Brr Brr Patapim e Tung Tung Tung Sahur desaparecem de volta pro beco, deixando só um eco de tambor no ar."),
+    {sceneEnd:true, goto:"julioConfronto"}
+  ]
+};
+
+/* ---------- 12. JULIO — O CONFRONTO E A VERDADE (continuação) ---------- */
+
+/* ---------- 12. JULIO — O CONFRONTO E A VERDADE ---------- */
+SCRIPT.julioConfronto = {
+  label:"Quadra de esportes, atrás do CEDUP",
+  bgimg:BG.quadraFinal,
+  beats:[
+    line(["julio","rafael","everton"], "narrator", "narrator","O grupo encontra o professor Julio sozinho, sentado na arquibancada vazia da quadra, cabeça baixa.", "Quadra de esportes, atrás do CEDUP"),
+    line(["julio","rafael","everton"], "rafael", "rafael","Professor Julio. Chega de rodeio. O que tá acontecendo?"),
+    line(["julio","rafael","everton"], "julio", "julio","*suspira, longo, cansado* ...Tá bom. Vocês merecem saber. O prefeito Xoxodini descobriu que eu peguei um empréstimo pessoal, anos atrás, pra pagar tratamento do Calebe quando ele se machucou jogando futsal."),
+    line(["julio","rafael","everton"], "everton", "everton","O Calebe se machucou? O senhor nunca falou disso."),
+    line(["julio","rafael","everton"], "julio", "julio","*voz embargada* Ele se recuperou, graças a Deus. Mas o empréstimo veio de gente errada, ligada à prefeitura. E agora o Xoxodini usa essa dívida pra me obrigar a desviar parte da verba de material esportivo do CEDUP pra 'obra do Seleto'."),
+    line(["julio","rafael","everton"], "rafael", "rafael","Professor... isso é chantagem."),
+    line(["julio","rafael","everton"], "julio", "julio","É exatamente isso. E eu tenho vergonha de admitir que assinei os papéis, porque ele ameaçou expor a dívida e destruir meu nome na cidade inteira se eu não colaborasse."),
+    line(["julio","rafael","everton"], "everton", "everton","O senhor não tem culpa nenhuma nisso. Culpa é de quem chantageia, não de quem tá tentando cuidar do próprio filho."),
+    line(["julio","rafael","everton"], "julio", "julio","*olha pros dois, um misto de vergonha e esperança* Se vocês forem atrás disso, cuidado. O Xoxodini não age sozinho. Ele tem gente e tem plano — e ouvi dizer que envolve terra, gente que sumiu da cidade, e muito dinheiro que devia ser da prefeitura."),
+    line(["julio","rafael","everton"], "rafael", "rafael","Terra e gente que sumiu... professor, o senhor lembra de alguém que estudava aqui e sumiu do mapa?"),
+    line(["julio","rafael","everton"], "julio", "julio","*pensa* ...Vitor Paulo. Estudava na turma de vocês, anos atrás. Virou fazendeiro, saiu da cidade grande, ninguém mais fala com ele. Se o Xoxodini quer terra, aposto que é a terra dele."),
+    {sceneEnd:true, goto:"planoVitorPaulo"}
+  ]
+};
+
+/* ---------- 13. PLANO — ENCONTRAR VITOR PAULO ---------- */
+SCRIPT.planoVitorPaulo = {
+  label:"Garagem de motos",
+  bgimg:BG.garagemMoto,
+  beats:[
+    line(["rafael","everton","nicolas","remy"], "rafael", "rafael","Precisamos achar o Vitor Paulo antes que o Xoxodini chegue nele primeiro. Como a gente faz isso rápido?","Garagem de motos"),
+    line(["rafael","everton","nicolas","remy"], "nicolas", "nicolas","A fazenda dele fica longe do centro. A pé, demoraria horas."),
+    {choice:true, txt:"Como vocês vão até a fazenda do Vitor Paulo?", options:[
+      {label:"🏍️ Pedir carona pro Kennedy e Vitor Máquina", effect:()=>{STATE.flags.foiDeModo="moto";}},
+      {label:"🤝 Pedir ajuda pros contatos do Danilo na Corticeira", effect:()=>{STATE.flags.foiDeModo="danilo";}}
+    ]},
+    line(["rafael","everton","nicolas","remy"], "rafael", "rafael", ()=> STATE.flags.foiDeModo==="moto" ? "Bora chamar o Kennedy. Se tem alguém que conhece cada estrada de terra por aqui, é ele." : "Bora falar com o Danilo. Se tem alguém com contato em todo canto da Corticeira, é ele."),
+    {sceneEnd:true, goto:"estradaFazenda"}
+  ]
+};
+
+/* ---------- 14. ESTRADA ATÉ A FAZENDA ---------- */
+SCRIPT.estradaFazenda = {
+  label:"Estrada rumo à fazenda",
+  bgimg:BG.estrada,
+  beats:[
+    line([], null, "narrator", ()=> STATE.flags.foiDeModo==="moto" ? "Kennedy e Vitor Máquina topam na hora. Duas motos, quatro capacetes emprestados e uma estrada de terra à frente." : "Danilo faz uma ligação rápida e consegue uma carona com um conhecido da Corticeira que sobe pra zona rural toda semana.", "Estrada de terra"),
+    line(["kennedy","vitormaquina","rafael","everton"], "kennedy", "kennedy", ()=> STATE.flags.foiDeModo==="moto" ? "Segura firme, Rafael! Essa estrada tem buraco que engole moto inteira." : null),
+    line(["danilo","rafael","everton"], "danilo", "danilo", ()=> STATE.flags.foiDeModo==="danilo" ? "Relaxa, esse motorista conhece a fazenda do Vitor Paulo desde criança. Chegamos rapidinho." : null),
+    line(["rafael","everton","nicolas","remy"], "remy", "remy","Eu perguntei pro ChatGPT o que dizer pra um fazendeiro que a gente não vê há anos. Ele sugeriu 'elogiar a plantação'. Vamos tentar isso."),
+    line(["rafael","everton","nicolas","remy"], "nicolas", "nicolas","Estatisticamente, elogiar o trabalho de alguém é sempre uma boa entrada de conversa. Pontos pro ChatGPT dessa vez."),
+    {sceneEnd:true, goto:"fazendaVitorPaulo"}
+  ]
+};
+
+/* ---------- 15. FAZENDA DO VITOR PAULO ---------- */
+SCRIPT.fazendaVitorPaulo = {
+  label:"Fazenda do Vitor Paulo, zona rural de Guaramirim",
+  bgimg:BG.fazenda,
+  beats:[
+    line([], null, "narrator","A fazenda do Vitor Paulo fica no fim de uma estrada de chão batido, cercada de plantação de milho e uma horta bem cuidada. Um cachorro vira-lata late duas vezes e volta a cochilar embaixo da varanda.","Fazenda do Vitor Paulo"),
+    line(["vitorpaulo","rafael","everton"], "vitorpaulo", "vitorpaulo","*chapéu de palha, enxada na mão, olhando desconfiado pro grupo se aproximando, sotaque puxado da roça* ...Faz tempo que eu não via cara de gente do CEDUP por aqui. O que vocês tão querendo?"),
+    {choice:true, txt:"Como Rafael inicia a conversa?", options:[
+      {label:"👋 Ir direto e casual: 'E aí, Vitor Paulo, quanto tempo!'", effect:()=>{STATE.flags.saudacaoVitorPaulo="casual";}},
+      {label:"🌽 Elogiar a plantação primeiro, puxar assunto com calma", effect:()=>{STATE.flags.saudacaoVitorPaulo="elogio"; STATE.friendship+=1;}}
+    ]},
+    line(["vitorpaulo","rafael","everton"], "rafael","rafael", ()=> STATE.flags.saudacaoVitorPaulo==="casual"
+      ? "E aí, Vitor Paulo! Quanto tempo, cara!"
+      : "Vitor Paulo! Cara, faz anos. Essa plantação de milho tá enorme, parabéns pelo trabalho."),
+    line(["vitorpaulo","rafael","everton"], "vitorpaulo", "vitorpaulo","*relaxa um pouco, encosta a enxada* Obrigado. Prantei tudo isso com as próprias mão, sabe. Acordo antes do sol, cuido da horta, dos bicho, do milharal. É vida dura, mas é vida minha, ninguém manda em mim aqui."),
+    line(["vitorpaulo","rafael","everton"], "vitorpaulo", "vitorpaulo","Deixei a cidade porque lá tudo é gente mandando em gente, prazo, patrão, competição. Aqui é só eu, a terra e o tempo. Prefiro assim, bem mais sossegado."),
+    line(["vitorpaulo","rafael","everton"], "everton", "everton","Isso é bonito, Vitor Paulo. Mas veio uma coisa te procurar até aqui, no fim de tudo."),
+    line(["vitorpaulo","rafael","everton"], "vitorpaulo", "vitorpaulo","*franze a testa* Fala."),
+    line(["vitorpaulo","rafael","everton"], "everton", "everton","O prefeito Xoxodini tá de olho em terra por aqui. Ele mandou gente atrás de você?"),
+    line(["vitorpaulo","rafael","everton"], "vitorpaulo", "vitorpaulo","*trava, enxada quase caindo da mão* ...Como vocês sabem disso?"),
+    line(["vitorpaulo","rafael","everton"], "rafael", "rafael","Então é verdade."),
+    line(["vitorpaulo","rafael","everton"], "vitorpaulo", "vitorpaulo","*senta numa pedra, cansado* Faz semanas que homens de terno aparecem aqui, oferecendo 'compra amigável' da minha terra pra construir uma fábrica gigante. Eu recusei. Semana passada, cortaram a cerca e soltaram meu gado na estrada. Não foi acidente."),
+    line(["vitorpaulo","rafael","everton"], "vitorpaulo", "vitorpaulo","Documento de posse da terra que eu tenho é o único que prova que essa área não pertence à prefeitura. Se eu sumir, ou se esse documento sumir, o Xoxodini constrói o que quiser aqui, sem ninguém pra reclamar."),
+    line(["vitorpaulo","rafael","everton"], "vitorpaulo", "vitorpaulo","Gente da cidade grande sempre acha que quem mora na roça não tem valor, não tem voz. Eu já cansei de provar o contrário sozinho."),
+    {choice:true, txt:"Como Rafael convence o Vitor Paulo a vir junto?", options:[
+      {label:"💪 Apelar pra coragem: 'chega de correr, vamos de frente'", effect:()=>{STATE.flags.convenceuVitorPaulo="coragem"; STATE.friendship+=1;}},
+      {label:"🧠 Apelar pra lógica: 'sozinho aqui você é alvo fácil, junto a gente vira prova'", effect:()=>{STATE.flags.convenceuVitorPaulo="logica";}}
+    ]},
+    line(["vitorpaulo","rafael","everton"], "rafael","rafael", ()=> STATE.flags.convenceuVitorPaulo==="coragem"
+      ? "Vitor Paulo, chega de correr. Vem com a gente e encara isso de frente, com quem tá do seu lado."
+      : "Vitor Paulo, sozinho aqui você é alvo fácil. Com a gente e o documento em mãos, isso vira prova pra cidade inteira ver."),
+    line(["vitorpaulo","rafael","everton"], "vitorpaulo", "vitorpaulo","*pensa por um instante longo, olhando pra terra que plantou com as próprias mãos, depois assente* ...Tá bom. Cansei de correr. Se é pra brigar, que seja de frente. Só me dá um minuto pra trancar o galinheiro direito."),
+    line(["vitorpaulo","rafael","everton"], "vitorpaulo", "vitorpaulo","*pega um facão velho de trabalho, guarda na cintura, mais por hábito de roça que por violência* Lá na cidade vocês são rápido. Aqui a gente é devagar, mas é firme. Vamo que vamo."),
+    {sceneEnd:true, goto:"chuckyGrannyEmboscada"}
+  ]
+};
+
+/* ---------- 16. EMBOSCADA — CHUCKY E GRANNY ---------- */
+SCRIPT.chuckyGrannyEmboscada = {
+  label:"Estrada de volta à cidade",
+  bgimg:BG.becoEscuro,
+  beats:[
+    line(["granny","chucky","rafael","everton","vitorpaulo"], "granny", "granny","*sai das sombras, sorriso torto* Ora, ora. Olha só quem decidiu dar uma voltinha com o documento mais importante de Guaramirim.","Estrada — emboscada"),
+    line(["granny","chucky","rafael","everton","vitorpaulo"], "chucky", "chucky","*estala os dedos, sombrio* O prefeito vai ficar muito feliz com a gente. Passa o documento, fazendeiro, e ninguém se machuca."),
+    line(["granny","chucky","rafael","everton","vitorpaulo"], "rafael", "rafael","Vocês dois trabalham pro Xoxodini? Sério isso?"),
+    line(["granny","chucky","rafael","everton","vitorpaulo"], "granny", "granny","Trabalhamos por quem paga bem, garoto. E o prefeito paga muito bem."),
+    line(["granny","chucky","rafael","everton","vitorpaulo"], "chucky", "chucky","*olha pro Rafael com um brilho estranho no olho, quase reconhecendo algo* ...Você anda com um garoto asiático. Remy, certo? Interessante."),
+    line(["granny","chucky","rafael","everton","vitorpaulo"], "everton", "everton","Como você sabe o nome do Remy?"),
+    line(["granny","chucky","rafael","everton","vitorpaulo"], "chucky", "chucky","*sorriso sombrio* Digamos que eu e ele temos mais em comum do que vocês imaginam. Mas isso é papo pra depois. Agora... o documento."),
+    line([], null, "narrator","Granny avança primeiro, decidida a não deixar o documento sair dali. É hora de lutar."),
+    {battleId:"chuckyGranny1"},
+    line(["granny","chucky","rafael","everton","vitorpaulo"], "granny", "granny","*recuando, irritada* Tsc. Vocês vão se arrepender disso. O prefeito não gosta de perder."),
+    line(["granny","chucky","rafael","everton","vitorpaulo"], "chucky", "chucky","*antes de sumir na escuridão* Isso não acabou, Rafael. E quando o Remy souber a verdade, vai desejar que a gente tivesse ficado do lado dele."),
+    line(["rafael","everton","vitorpaulo"], "rafael", "rafael","(Verdade? Que verdade? Isso tá cada vez mais estranho.)"),
+    {sceneEnd:true, goto:"wellingtonSegredoRevelado"}
+  ]
+};
+
+/* ---------- 17. WELLINGTON — O SEGREDO REVELADO ---------- */
+SCRIPT.wellingtonSegredoRevelado = {
+  label:"Garagem de motos",
+  bgimg:BG.garagemMoto,
+  beats:[
+    line(["wellington","rafael","everton","vitorpaulo"], "wellington", "wellington","*aparece de moto, capacete na mão, jaqueta de couro sem disfarce nenhum dessa vez* Vocês estão bem? Ouvi dizer que teve confusão na estrada.","Garagem de motos"),
+    line(["wellington","rafael","everton","vitorpaulo"], "rafael", "rafael","Professor Wellington? O senhor tá... sabendo de tudo?"),
+    line(["wellington","rafael","everton","vitorpaulo"], "wellington", "wellington","*suspira, tira a jaqueta e mostra uma tatuagem antiga no braço* Rafael, eu preciso contar uma coisa. Eu não sou só professor de mecânica. Eu lidero um grupo de motoqueiros da Corticeira — e sim, tem gente que chama isso de 'máfia'."),
+    line(["wellington","rafael","everton","vitorpaulo"], "everton", "everton","O SENHOR é chefe de máfia?!"),
+    line(["wellington","rafael","everton","vitorpaulo"], "wellington", "wellington","*ri, cansado* Não do jeito que os filmes mostram. A gente começou protegendo o bairro de golpista e agiota, décadas atrás, quando a prefeitura não protegia ninguém. Virou reputação pesada, mas a intenção sempre foi cuidar da Corticeira."),
+    line(["wellington","rafael","everton","vitorpaulo"], "vitorpaulo", "vitorpaulo","Isso explica por que ninguém mexe com a Corticeira sem pensar duas vezes."),
+    {choice:true, txt:"Como Rafael reage à revelação?", options:[
+      {label:"😮 Ficar impressionado — 'isso é surreal, professor'", effect:()=>{STATE.flags.reacaoWellington="surreal";}},
+      {label:"🫡 Respeitar de cara — 'isso não muda quem o senhor é pra gente'", effect:()=>{STATE.flags.reacaoWellington="respeito"; STATE.friendship+=1;}}
+    ]},
+    line(["wellington","rafael","everton","vitorpaulo"], "rafael","rafael", ()=> STATE.flags.reacaoWellington==="surreal"
+      ? "Isso é surreal, professor. Nunca imaginei que o senhor tivesse essa vida toda escondida."
+      : "Isso não muda quem o senhor é pra gente, professor. Continua sendo o cara que ensina mecânica com paciência."),
+    line(["wellington","rafael","everton","vitorpaulo"], "wellington", "wellington","E é exatamente por isso que o Xoxodini me quer fora do caminho. Ele sabe que, enquanto eu tiver influência na Corticeira, ele não consegue controlar a cidade inteira."),
+    line(["wellington","rafael","everton","vitorpaulo"], "rafael", "rafael","Professor, o senhor vai nos ajudar contra ele?"),
+    line(["wellington","rafael","everton","vitorpaulo"], "wellington", "wellington","*olhar decidido* Vou. Nem que seja a última coisa que eu faça por essa cidade."),
+    {sceneEnd:true, goto:"mortedeWellington"}
+  ]
+};
+
+/* ---------- 18. A MORTE DO PROFESSOR WELLINGTON ---------- */
+SCRIPT.mortedeWellington = {
+  label:"Entrada da Corticeira",
+  bgimg:BG.corticeira,
+  beats:[
+    line(["wellington","rafael","capanga"], "narrator", "narrator","Na entrada da Corticeira, um grupo de capangas do prefeito bloqueia o caminho — parece que o aviso de Granny e Chucky chegou rápido.","Entrada da Corticeira"),
+    line(["wellington","rafael","capanga"], "capanga", "capanga","O prefeito quer o documento e quer o professor Wellington fora do jogo. Hoje mesmo."),
+    line(["wellington","rafael","capanga"], "wellington", "wellington","*se coloca na frente do grupo, sem hesitar* Ninguém encosta nesses moleques. Se querem alguém, é a mim."),
+    line([], null, "narrator","O professor Wellington enfrenta os capangas ao lado de Rafael, protegendo o grupo com tudo que tem."),
+    {battleId:"capangasPrefeito1"},
+    line(["wellington","rafael"], "wellington", "wellington","*ofegante, ferido, mas sorrindo* ...Vocês estão bem? Isso é tudo que importa."),
+    line(["wellington","rafael"], "rafael", "rafael","Professor! O senhor tá muito machucado, precisa de ajuda agora!"),
+    line(["wellington","rafael"], "wellington", "wellington","*voz mais fraca* Rafael... escuta. Não deixa o Xoxodini vencer essa cidade. A Corticeira, o CEDUP, o Seleto... tudo isso vale a pena proteger."),
+    line(["wellington","rafael"], "wellington", "wellington","*sorriso fraco* Cuida do meu povo por mim, tá bom?"),
+    line([], null, "narrator","O professor Wellington fecha os olhos pela última vez, ali, protegendo os alunos até o fim. Rafael sente um nó na garganta que nenhuma piada de academia consegue desfazer dessa vez."),
+    line(["rafael","everton"], "rafael", "rafael","*voz embargada* Ele não vai morrer à toa. Eu prometo isso."),
+    line(["rafael","everton"], "everton", "everton","*mão no ombro de Rafael, sério pela primeira vez no jogo inteiro* A gente tá com você até o final disso, cara. Sem piada, sem brincadeira. Até o final."),
+    {sceneEnd:true, goto:"remyChuckyRevelacao"}
+  ]
+};
+
+/* ---------- 19. REMY E CHUCKY — A REVELAÇÃO ---------- */
+SCRIPT.remyChuckyRevelacao = {
+  label:"Praça escondida da Corticeira",
+  bgimg:BG.becoEscuro,
+  beats:[
+    line(["chucky","remy","rafael"], "chucky", "chucky","*aparece sozinho dessa vez, sem Granny, olhando pro Remy com uma expressão estranha* Finalmente cara a cara. Faz tempo que eu queria isso, Remy.","Praça escondida"),
+    line(["chucky","remy","rafael"], "remy", "remy","Eu não sei quem você é. Por que fala meu nome desse jeito?"),
+    line(["chucky","remy","rafael"], "chucky", "chucky","*respira fundo* Meu pai é o Marechal Pak. O mesmo Marechal Pak que é seu pai também, Remy. Fomos separados quando crianças — eu fiquei, você foi tirado do país escondido com sua mãe."),
+    line(["chucky","remy","rafael"], "remy", "remy","*pálido, sem palavras* ...Isso é mentira. Não pode ser."),
+    line(["chucky","remy","rafael"], "chucky", "chucky","Eu cresci treinado pra ser útil ao regime. Você cresceu livre, fazendo pergunta boba pra inteligência artificial, tendo amigo de verdade. Você não faz ideia da sorte que teve, irmão."),
+    line(["chucky","remy","rafael"], "rafael", "rafael","Remy... você tá bem?"),
+    line(["chucky","remy","rafael"], "remy", "remy","*voz tremendo* Eu tenho um irmão. Esse tempo todo, eu tinha um irmão de sangue e nunca soube."),
+    line(["chucky","remy","rafael"], "chucky", "chucky","E agora eu trabalho pro Xoxodini porque é isso que sei fazer: sobreviver servindo quem manda. Mas... ver você aqui, com amigo de verdade, lutando por gente que nem é da sua família de sangue..."),
+    {choice:true, txt:"Como Remy decide reagir ao irmão?", options:[
+      {label:"💬 Tentar convencer Chucky a abandonar o prefeito e ficar do lado certo", effect:()=>{STATE.flags.chuckyRota="conversa";}},
+      {label:"⚔️ Chucky ainda escolheu o lado errado — é preciso enfrentá-lo pra proteger todo mundo", effect:()=>{STATE.flags.chuckyRota="luta";}}
+    ]},
+    line(["chucky","remy","rafael"], "remy","remy", ()=> STATE.flags.chuckyRota==="conversa"
+      ? "Chucky, escuta. Você não precisa continuar servindo esse homem. A gente pode ser irmão de verdade, fora dessa vida."
+      : "Chucky, eu queria acreditar em você. Mas enquanto você trabalhar pro Xoxodini, eu não posso deixar você machucar meus amigos."),
+    line(["chucky","remy","rafael"], "chucky", "chucky", ()=> STATE.flags.chuckyRota==="conversa"
+      ? "*hesita, visivelmente abalado, mas ainda assustado demais pra confiar* ...Eu quero acreditar em você, Remy. Mas não é tão simples assim sair do Xoxodini. Prova pra mim que você tá falando sério."
+      : "*expressão fecha, dor virando raiva* Então prova. Vamos ver se seu 'lado certo' aguenta o meu treinamento, irmãozinho."),
+    line([], null, "narrator","De um jeito ou de outro, só tem uma forma de resolver isso agora."),
+    {battleId:"chuckyFinal"},
+    line(["chucky","remy","rafael"], "chucky","chucky", ()=> STATE.flags.chuckyRota==="conversa"
+      ? "*cai de joelhos, ofegante, mas aliviado de alguma forma* ...Tá. Tá bom. Eu... eu quero tentar. Sair dessa vida. Ser irmão de verdade."
+      : "*derrotado, mas sem rancor no olhar* Você é forte, Remy. Talvez... talvez eu tenha escolhido o lado errado esse tempo todo."),
+    line(["chucky","remy","rafael"], "remy", "remy","Bem-vindo à família de verdade, Chucky. Vai ser estranho, mas a gente resolve isso juntos."),
+    {sceneEnd:true, goto:"mobilizacaoGuerra"}
+  ]
+};
+
+/* ---------- 20. MOBILIZAÇÃO — A GUERRA DE GUARAMIRIM ---------- */
+SCRIPT.mobilizacaoGuerra = {
+  label:"Praça central, Corticeira",
+  bgimg:BG.corticeira,
+  beats:[
+    line(["rafael","everton","remy","nicolas","danilo","sousa","julio","gustavo","vitorpaulo"], "rafael", "rafael","Chega. O Xoxodini matou o professor Wellington, chantageou o professor Julio e tentou roubar a terra do Vitor Paulo. Hoje isso termina.","Praça central da Corticeira"),
+    line(["rafael","everton","remy","nicolas","danilo","sousa","julio","gustavo","vitorpaulo"], "julio", "julio","*chega correndo, documento nas mãos, decidido pela primeira vez em semanas* Vim assim que soube. Não vou mais deixar ele me calar com medo."),
+    line(["rafael","everton","remy","nicolas","danilo","sousa","julio","gustavo","vitorpaulo"], "danilo", "danilo","A Corticeira inteira tá com vocês. O Wellington cuidou desse bairro a vida toda — a gente retribui hoje."),
+    line(["rafael","everton","remy","nicolas","danilo","sousa","julio","gustavo","vitorpaulo"], "sousa", "sousa","*segurando um dado de RPG com força, estranhamente calmo* Eu rolei um 20 hoje de manhã. Presságio bom. Bora."),
+    line(["rafael","everton","remy","nicolas","danilo","sousa","julio","gustavo","vitorpaulo"], "gustavo", "gustavo","*cadeira elétrica rugindo* Se tem corrida até o Seleto, conta comigo! Motor a favor da justiça também vale!"),
+    line(["rafael","everton","remy","nicolas","danilo","sousa","julio","gustavo","vitorpaulo"], "vitorpaulo", "vitorpaulo","O documento da minha terra prova que ele tá mentindo pra cidade inteira. Vamos até o Seleto e mostramos pra todo mundo."),
+    line(["rafael","everton","remy","nicolas","danilo","sousa","julio","gustavo","vitorpaulo"], "nicolas", "nicolas","Estatisticamente, um grupo tão grande e motivado assim tem altíssima chance de sucesso. Isso, ou eu simplesmente quero acreditar nisso porque a gente merece vencer."),
+    line(["rafael","everton","remy","nicolas","danilo","sousa","julio","gustavo","vitorpaulo"], "everton", "everton","Bora. Pelo Wellington. Pelo Julio. Pela cidade inteira."),
+    line(["kennedy","vitormaquina","rafael"], "kennedy", "kennedy","*chega de moto, freando com estilo* Ouvimos o chamado. Antes de ir pra guerra de verdade, que tal soltar a adrenalina com uma pelada de aquecimento? Ajuda a acalmar o nervoso."),
+    line(["kennedy","vitormaquina","rafael"], "vitormaquina", "vitormaquina","É sério, motor emperrado joga pior. Gente tensa joga pior também. Física básica."),
+    {choice:true, txt:"Rafael decide:", options:[
+      {label:"🏀 Jogar o aquecimento com Kennedy e Vitor Máquina", effect:()=>{STATE.flags.jogouAquecimento=true;}},
+      {label:"⚡ Ir direto pro Seleto, sem tempo pra jogo agora", effect:()=>{STATE.flags.jogouAquecimento=false;}}
+    ]},
+    {sceneEnd:true, goto:()=> STATE.flags.jogouAquecimento ? "aquecimentoJogo" : "guerraSeleto1"}
+  ]
+};
+
+/* ---------- 20B. AQUECIMENTO ANTES DA GUERRA ---------- */
+SCRIPT.aquecimentoJogo = {
+  label:"Quadra improvisada, perto da Corticeira",
+  bgimg:BG.quadraViaVerde,
+  beats:[
+    line(["kennedy","vitormaquina","rafael","everton"], "kennedy", "kennedy","Bora, rapidinho. Até 11, sem moleza.","Quadra improvisada"),
+    {minigame:"bball", enemyKey:"kennedy", enemyLabel:"Kennedy & Vitor Máquina", target:11, playerBonus:0, enemyBonus:0.02, intro:"Aquecimento antes da guerra! Primeiro a", winGoto:"aquecimentoVitoria", loseGoto:"aquecimentoDerrota"},
+  ]
+};
+SCRIPT.aquecimentoVitoria = {
+  label:"Quadra improvisada",
+  bgimg:BG.quadraViaVerde,
+  beats:[
+    {effect:()=>{STATE.friendship+=1;}},
+    line(["kennedy","vitormaquina","rafael","everton"], "kennedy", "kennedy","*tira o capacete, sorrindo* Isso sim é presságio bom. Bora pro Seleto com essa energia.","Quadra improvisada"),
+    {sceneEnd:true, goto:"guerraSeleto1"}
+  ]
+};
+SCRIPT.aquecimentoDerrota = {
+  label:"Quadra improvisada",
+  bgimg:BG.quadraViaVerde,
+  beats:[
+    line(["kennedy","vitormaquina","rafael","everton"], "vitormaquina", "vitormaquina","Perder o aquecimento não quer dizer nada pra guerra de verdade. Motor frio esquenta rápido.","Quadra improvisada"),
+    line(["kennedy","vitormaquina","rafael","everton"], "rafael", "rafael","Verdade. Bora, o Seleto não vai esperar."),
+    {sceneEnd:true, goto:"guerraSeleto1"}
+  ]
+};
+
+/* ---------- 21. GUERRA NO SELETO — PRIMEIRA ONDA ---------- */
+SCRIPT.guerraSeleto1 = {
+  label:"Praça do Seleto — confronto",
+  bgimg:BG.guerraFinal,
+  beats:[
+    line(["capanga","rafael","danilo"], "capanga", "capanga","*bloqueando a entrada do Seleto, vários deles em fila* Ninguém passa. Ordem do prefeito.","Praça do Seleto — confronto"),
+    line(["capanga","rafael","danilo"], "danilo", "danilo","*aponta pra uma brecha entre dois capangas distraídos* Ali, óh. Se a gente sincronizar a corrida no momento certo, passa direto sem precisar nem de porrada."),
+    line([], null, "narrator","Rafael precisa cronometrar o momento exato pra atravessar a linha de capangas sem ser notado."),
+    {minigame:"mira", target:5, maxMisses:3, speed:3.6, zoneStart:38, zoneEnd:62, instrucao:"Clique em \"AGORA!\" quando o marcador estiver na zona verde pra atravessar a brecha sem ser visto.", winGoto:"guerraSeleto1Furou", loseGoto:"guerraSeleto1Flagra"},
+  ]
+};
+SCRIPT.guerraSeleto1Furou = {
+  label:"Praça do Seleto — confronto",
+  bgimg:BG.guerraFinal,
+  beats:[
+    line(["capanga","rafael","danilo"], "danilo", "danilo","*sorriso largo, passando ileso pela brecha* Viu só? Timing é tudo. Metade dos capangas nem percebeu a gente passar.","Praça do Seleto — confronto"),
+    line(["capanga","rafael","danilo"], "rafael", "rafael","Ainda tem uma linha de frente pra encarar, mas já entramos com vantagem."),
+    line([], null, "narrator","Rafael e Danilo avançam contra a primeira linha de capangas do prefeito, já um passo à frente."),
+    {battleId:"capangasPrefeito2"},
+    line(["capanga","rafael","danilo"], "danilo", "danilo","*ajeita o cabelo, nem despenteado* Falei que era rápido."),
+    {sceneEnd:true, goto:"guerraSeleto2"}
+  ]
+};
+SCRIPT.guerraSeleto1Flagra = {
+  label:"Praça do Seleto — confronto",
+  bgimg:BG.guerraFinal,
+  beats:[
+    line(["capanga","rafael","danilo"], "capanga", "capanga","*aponta pro grupo* EI! TEM GENTE TENTANDO PASSAR!","Praça do Seleto — confronto"),
+    line(["capanga","rafael","danilo"], "danilo", "danilo","Beleza, plano B: força bruta mesmo."),
+    line([], null, "narrator","Sem a vantagem da surpresa, Rafael e Danilo encaram a primeira linha de capangas de frente."),
+    {battleId:"capangasPrefeito2"},
+    line(["capanga","rafael","danilo"], "danilo", "danilo","*ajeita o cabelo, ofegante* Deu certo mesmo assim. Plano B sempre funciona."),
+    {sceneEnd:true, goto:"guerraSeleto2"}
+  ]
+};
+
+/* ---------- 22. GUERRA NO SELETO — A VERDADE VEM À TONA ---------- */
+SCRIPT.guerraSeleto2 = {
+  label:"Praça do Seleto",
+  bgimg:BG.guerraFinal,
+  beats:[
+    line(["prefeito","rafael","vitorpaulo","julio"], "prefeito", "prefeito","*no palanque, vendo a multidão se formar, sorriso começando a tremer* O-o que é isso? Voltem pras suas casas, cidadãos de bem!","Praça do Seleto"),
+    line(["prefeito","rafael","vitorpaulo","julio"], "vitorpaulo", "vitorpaulo","*ergue o documento bem alto* ESSA TERRA É MINHA, LEGALMENTE! O prefeito mandou capangas ameaçarem minha família pra eu abrir mão dela!"),
+    line(["prefeito","rafael","vitorpaulo","julio"], "julio", "julio","*ao lado, voz firme* E ele chantageou a mim, professor dessa cidade, pra desviar dinheiro da educação dos nossos alunos!"),
+    line(["prefeito","rafael","vitorpaulo","julio"], "narrator", "narrator","Um murmúrio de indignação percorre a multidão reunida no Seleto. As máscaras estão caindo."),
+    line(["prefeito","rafael","vitorpaulo","julio"], "prefeito", "prefeito","*perde a compostura* MENTIRA! TUDO MENTIRA! Eu construí essa cidade! Guaramirim me deve tudo!"),
+    line(["prefeito","rafael","vitorpaulo","julio"], "rafael", "rafael","Guaramirim não deve nada pra quem rouba dela, doutor. Chega de esconder atrás de faixa e sorriso de político."),
+    {sceneEnd:true, goto:"batalhaFinalPrefeito"}
+  ]
+};
+
+/* ---------- 23. BATALHA FINAL — PREFEITO XOXODINI ---------- */
+SCRIPT.batalhaFinalPrefeito = {
+  label:"Praça do Seleto — confronto final",
+  bgimg:BG.guerraFinal,
+  beats:[
+    line(["prefeito","rafael","everton"], "prefeito", "prefeito","*joga o microfone longe, remanga a camisa* Se querem guerra, moleques, vão ter guerra. Eu não construí esse império pra perder pra adolescente!","Praça do Seleto — confronto final"),
+    line(["julio","rafael"], "julio", "julio","*sussurra pro Rafael, entregando uma mochila* Toma. Peguei tudo que consegui de reforço antes de vir. Você não vai enfrentar ele desabastecido."),
+    {effect:()=>{
+      STATE.inventory.cola = (STATE.inventory.cola||0)+2;
+      STATE.inventory.redbull = (STATE.inventory.redbull||0)+2;
+      STATE.inventory.notafalsa = (STATE.inventory.notafalsa||0)+1;
+    }},
+    line([], null, "narrator","A batalha final pela cidade de Guaramirim. Rafael e Everton contra o prefeito Xoxodini."),
+    {battleId:"prefeitoFinal"},
+    {sceneEnd:true, goto:"quedaDoPrefeito"}
+  ]
+};
+
+/* ---------- 24. A QUEDA DO PREFEITO ---------- */
+SCRIPT.quedaDoPrefeito = {
+  label:"Praça do Seleto — depois da batalha",
+  bgimg:BG.seleto,
+  beats:[
+    line(["prefeito","rafael","vitorpaulo","julio"], "prefeito", "prefeito","*ofegante, sentado no chão, sem forças pra continuar o teatro* ...Tá. Tá bom. Vocês venceram.","Praça do Seleto — depois da batalha"),
+    {choice:true, txt:"Rafael tem a chance de dizer a última palavra pro prefeito. O que ele fala?", options:[
+      {label:"😤 'Guaramirim nunca mais vai deixar barato, doutor'", effect:()=>{STATE.flags.ultimaPalavra="dura";}},
+      {label:"🤷 Só dar as costas e ir embora, sem dar o gostinho de uma resposta", effect:()=>{STATE.flags.ultimaPalavra="silencio"; STATE.friendship+=1;}}
+    ]},
+    line(["prefeito","rafael","vitorpaulo","julio"], "rafael","rafael", ()=> STATE.flags.ultimaPalavra==="dura"
+      ? "Guaramirim nunca mais vai deixar barato, doutor. Bom te ver do lado de baixo, pra variar."
+      : "*vira as costas sem dizer nada, deixando o prefeito falando sozinho no chão da praça*"),
+    line(["prefeito","rafael","vitorpaulo","julio"], "vitorpaulo", "vitorpaulo","*entrega o documento pra um grupo de jornalistas que chegou atraído pela confusão* Isso aqui prova tudo. Guaramirim inteira precisa saber."),
+    line(["prefeito","rafael","vitorpaulo","julio"], "narrator", "narrator","Com o documento, os testemunhos de Julio e a multidão inteira como prova, o esquema do prefeito Xoxodini desmorona em questão de dias. Ele é afastado do cargo e responde pelo desvio de verba e pelas ameaças — sem nenhum tiro, sem nenhuma morte além da que já pesava demais no coração de Rafael."),
+    line(["rafael","everton","julio"], "julio", "julio","*abraça Rafael, emocionado* Obrigado. De verdade. Vocês devolveram minha dignidade e provavelmente salvaram essa cidade inteira."),
+    line(["rafael","everton","julio"], "rafael", "rafael","O senhor não devia agradecimento nenhum, professor. O senhor foi vítima disso tudo."),
+    line(["rafael","everton","julio"], "everton", "everton","*olha pro céu, pensando no Wellington* Espero que, onde quer que ele esteja, o professor Wellington tenha visto isso."),
+    {sceneEnd:true, goto:"ending2"}
+  ]
+};
+
+/* ---------- 25. FINAL — PROVA DE FOGO 2 ---------- */
+SCRIPT.ending2 = {
+  label:"Fim de jogo",
+  bgimg:BG.seleto,
+  beats:[
+    line(["rafael","everton","remy","chucky"], "narrator", "narrator","Guaramirim respira aliviada. Não foi um dia de prova — foi uma guerra inteira, com direito a corrida, jogo de bola, traição, perda e um irmão reencontrado.","Praça do Seleto"),
+    line(["rafael","everton","remy","chucky"], "rafael", "rafael","(Nunca pensei que ia sair de casa hoje de manhã só pra ajudar a derrubar um prefeito corrupto. Modo fogo nível cidade inteira.)"),
+    {sceneEnd:true, goto:"__END__"}
+  ]
+};
+
+/* ==========================================================
+   BATALHAS
+   ========================================================== */
+
+function fighterTemplate(key, maxHp, maxEn, moves){
+  return {key, maxHp, hp:maxHp, maxEn, en:maxEn, moves:["basico", ...moves]};
+}
+
+const MOVES = {
+  basico:    {name:"Ataque Básico", en:0, dmg:[4,8], desc:"Sempre disponível, sem custo de energia. Nunca fica sem opção.", kind:"dmg"},
+  flexao:    {name:"Flexão Fulminante", en:1, dmg:[9,14], desc:"Ataque físico básico.", kind:"dmg"},
+  zoeira:    {name:"Zoeira Cruel",      en:2, dmg:[6,10], desc:"Pode deixar o inimigo com Raiva (erra o próximo golpe).", kind:"dmg", status:"raiva", chance:0.55},
+  grito:     {name:"Grito de Motivação",en:2, heal:[10,16], desc:"Cura Rafael e recupera um pouco de energia.", kind:"heal", enGain:1},
+  fogoTotal: {name:"Modo Fogo Total",   en:4, dmg:[16,24], desc:"Golpe pesado. Gasta muita energia.", kind:"dmg"},
+  chatgpt:   {name:"Perguntar pro ChatGPT", en:2, dmg:[4,26], desc:"Aleatório: às vezes brilhante, às vezes decepcionante.", kind:"dmg_random"},
+  distracao: {name:"Distração: Era Soviética", en:2, dmg:[0,0], desc:"Não causa dano, mas atordoa o professor (perde 1 turno).", kind:"stun"},
+  acorde:    {name:"Acorde Certeiro", en:1, dmg:[8,13], desc:"Ataque rápido de guitarrista.", kind:"dmg"},
+  riffPesado:{name:"Riff Pesado", en:3, dmg:[14,21], desc:"Solo intenso. Gasta bastante energia.", kind:"dmg"},
+  explicar:  {name:"Explicação Sincera", en:2, heal:[9,15], desc:"Desarma a tensão e recupera disposição.", kind:"heal", enGain:1},
+  arrancada: {name:"Arrancada de Moto", en:2, dmg:[11,17], desc:"Atropela com estilo.", kind:"dmg"},
+  freada:    {name:"Freada Derrapante", en:3, dmg:[14,20], desc:"Manobra arriscada, dano alto.", kind:"dmg"},
+  conselho:  {name:"Conselho de Veterano", en:2, heal:[10,16], desc:"Palavra de motoqueiro experiente acalma o time.", kind:"heal", enGain:1},
+  foice:     {name:"Foice Certeira", en:2, dmg:[10,16], desc:"Golpe de quem trabalha a terra todo dia.", kind:"dmg"},
+  forcaCampo:{name:"Força do Campo", en:3, dmg:[13,19], desc:"Ataque pesado de fazendeiro.", kind:"dmg"},
+  colheita:  {name:"Colheita de Energia", en:1, heal:[8,13], desc:"Recupera disposição do time.", kind:"heal", enGain:1},
+  dado20:    {name:"Dado do Destino", en:2, dmg:[3,24], desc:"Aleatório puro. Pode ser crítico ou pode falhar feio.", kind:"dmg_random"},
+};
+
+const ITEMS = {
+  powerbank:{name:"Power Bank", desc:"Recupera 3 de energia do time.", use:(battle)=>{ battle.allies.forEach(a=>a.en=Math.min(a.maxEn,a.en+3)); return "O power bank recarrega a energia de todo mundo!";}},
+  cola:{name:"Cola de Matemática", desc:"Próximo ataque causa +50% de dano.", use:(battle)=>{ battle.buffNextAtk=1.5; return "Rafael cola a resposta na manga — o próximo golpe vem reforçado!";}},
+  redbull:{name:"Red Bull", desc:"Cura 15 HP de um aliado.", use:(battle)=>{ const a=battle.allies[0]; a.hp=Math.min(a.maxHp,a.hp+15); return `${CHAR[a.key].name} recupera 15 de disposição!`;}},
+  notafalsa:{name:"Nota Falsa", desc:"Reduz o dano do próximo golpe do inimigo em 70%.", use:(battle)=>{ battle.shield=0.7; return "Rafael mostra uma nota falsa pra confundir o inimigo — o próximo golpe vem fraco!";}},
+  resumo:{name:"Resumo do Nicolas", desc:"Reduz o dano do próximo golpe inimigo em 50% e recupera 1 de energia.", use:(battle)=>{ battle.shield=0.5; battle.allies.forEach(a=>a.en=Math.min(a.maxEn,a.en+1)); return "Rafael consulta o resumo do Nicolas — organizado até demais pra ser justo.";}},
+};
+
+const BATTLES = {
+  chuckyGranny1:{
+    title:"Emboscada — Granny (com Chucky por perto)",
+    enemyKey:"granny",
+    allies:()=>[fighterTemplate("rafael",50,7,["flexao","zoeira","grito","fogoTotal"]), fighterTemplate("everton",44,7,["acorde","riffPesado","explicar"])],
+    enemy:()=>({key:"granny", maxHp:58, hp:58, moves:[
+      {name:"Golpe Sorrateiro", dmg:[9,14], desc:"", kind:"dmg", w:3},
+      {name:"'Chucky, agora!'", dmg:[11,16], desc:"", kind:"dmg", w:2},
+      {name:"Blefe Psicológico", dmg:[6,10], desc:"", kind:"dmg", status:"raiva", chance:0.4, w:1},
+    ]}),
+    reward:"Granny recua puxando Chucky pelo braço. O documento continua a salvo com Vitor Paulo.",
+  },
+  capangasPrefeito1:{
+    title:"Capangas do Prefeito — Entrada da Corticeira",
+    enemyKey:"capanga",
+    allies:()=>[fighterTemplate("rafael",55,8,["flexao","zoeira","grito","fogoTotal"]), fighterTemplate("wellington",50,8,["arrancada","freada","conselho"])],
+    enemy:()=>({key:"capanga", maxHp:64, hp:64, moves:[
+      {name:"Ordem do Prefeito", dmg:[10,16], desc:"", kind:"dmg", w:3},
+      {name:"Ameaça de Terno", dmg:[8,13], desc:"", kind:"dmg", status:"raiva", chance:0.4, w:2},
+      {name:"Golpe em Grupo", dmg:[13,19], desc:"", kind:"dmg", w:1},
+    ]}),
+    reward:"Os capangas recuam. Mas o professor Wellington pagou um preço alto demais pra proteger o grupo.",
+  },
+  chuckyFinal:{
+    title:"Remy vs Chucky — Irmãos de Sangue",
+    enemyKey:"chucky",
+    allies:()=>[fighterTemplate("remy",48,8,["chatgpt","distracao","grito"])],
+    enemy:()=>({key:"chucky", maxHp:60, hp:60, moves:[
+      {name:"Treinamento do Regime", dmg:[10,15], desc:"", kind:"dmg", w:3},
+      {name:"Golpe de Sobrevivência", dmg:[12,18], desc:"", kind:"dmg", w:2},
+      {name:"Dúvida Familiar", dmg:[6,11], desc:"", kind:"dmg", status:"raiva", chance:0.35, w:1},
+    ]}),
+    reward:"Chucky para de lutar, ofegante. Alguma coisa muda entre os dois irmãos ali mesmo, no meio do confronto.",
+  },
+  capangasPrefeito2:{
+    title:"Capangas do Prefeito — Entrada do Seleto",
+    enemyKey:"capanga",
+    allies:()=>[fighterTemplate("rafael",58,8,["flexao","zoeira","grito","fogoTotal"]), fighterTemplate("vitorpaulo",50,8,["foice","forcaCampo","colheita"])],
+    enemy:()=>({key:"capanga", maxHp:70, hp:70, moves:[
+      {name:"Linha de Bloqueio", dmg:[10,16], desc:"", kind:"dmg", w:3},
+      {name:"Reforço a Caminho", dmg:[13,18], desc:"", kind:"dmg", w:2},
+      {name:"Intimidação em Massa", dmg:[7,12], desc:"", kind:"dmg", status:"raiva", chance:0.4, w:1},
+    ]}),
+    reward:"A segunda linha de capangas cede. O caminho até o prefeito está livre.",
+  },
+  prefeitoFinal:{
+    title:"Prefeito Xoxodini — A Guerra de Guaramirim",
+    enemyKey:"prefeito",
+    allies:()=>[fighterTemplate("rafael",74,10,["flexao","zoeira","grito","fogoTotal"]), fighterTemplate("everton",60,10,["acorde","riffPesado","explicar"])],
+    enemy:()=>({key:"prefeito", maxHp:82, hp:82, moves:[
+      {name:"Poder do Cargo", dmg:[10,15], desc:"", kind:"dmg", w:3},
+      {name:"Ameaça de Processo", dmg:[8,13], desc:"", kind:"dmg", status:"raiva", chance:0.35, w:2},
+      {name:"Desespero de Quem Tá Perdendo", dmg:[13,19], desc:"", kind:"dmg", w:1},
+    ]}),
+    reward:"O prefeito Xoxodini cai de joelhos, sem discurso, sem sorriso, sem desculpa. Guaramirim está livre dele.",
+  },
+};
+
+let battle = null;
+
+function startBattle(battleId){
+  const def = BATTLES[battleId];
+  battle = {
+    id:battleId, def,
+    allies: def.allies(),
+    enemy: def.enemy(),
+    log:[],
+    turn:"player",
+    activeTab:"moves",
+    buffNextAtk:1,
+    shield:1,
+    enemyStunned:false,
+    over:false,
+  };
+  showScreen("battle");
+  renderBattle();
+}
+
+function battleLog(msg){
+  battle.log.unshift(msg);
+  if(battle.log.length>5) battle.log.pop();
+  $("#battle-log").innerHTML = battle.log.map(m=>`<div>${m}</div>`).join("");
+}
+
+function renderBattle(){
+  $("#battle-title").textContent = battle.def.title;
+  const field = $("#battle-field");
+  field.innerHTML = "";
+
+  const alliesWrap = el("div");
+  alliesWrap.style.display="flex"; alliesWrap.style.gap="10px";
+  battle.allies.forEach(a=>{
+    const c = CHAR[a.key];
+    const f = el("div","fighter");
+    f.innerHTML = `
+      ${avatarHTML(a.key)}
+      <div class="nametag-mini" style="background:transparent;border:none;color:var(--chalk-white);">${c.name}</div>
+      <div class="hpbar-wrap">
+        <div class="hpbar-label"><span>HP</span><span>${a.hp}/${a.maxHp}</span></div>
+        <div class="hpbar"><div class="hpbar-fill ${a.hp/a.maxHp<0.3?'low':''}" style="width:${100*a.hp/a.maxHp}%"></div></div>
+        <div class="enbar"><div class="enbar-fill" style="width:${100*a.en/a.maxEn}%"></div></div>
+      </div>`;
+    alliesWrap.appendChild(f);
+  });
+
+  const vs = el("div","vs-mark","VS");
+
+  const e = battle.enemy;
+  const ec = CHAR[e.key];
+  const enemyWrap = el("div","fighter");
+  enemyWrap.innerHTML = `
+    ${avatarHTML(e.key)}
+    <div class="nametag-mini" style="background:transparent;border:none;color:var(--chalk-white);">${ec.name}</div>
+    <div class="hpbar-wrap">
+      <div class="hpbar-label"><span>HP</span><span>${e.hp}/${e.maxHp}</span></div>
+      <div class="hpbar"><div class="hpbar-fill ${e.hp/e.maxHp<0.3?'low':''}" style="width:${100*e.hp/e.maxHp}%"></div></div>
+    </div>`;
+
+  field.appendChild(alliesWrap);
+  field.appendChild(vs);
+  field.appendChild(enemyWrap);
+
+  renderBattleMenu();
+}
+
+function renderBattleMenu(){
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active", b.dataset.tab===battle.activeTab));
+  const menu = $("#battle-menu");
+  menu.innerHTML = "";
+  if(battle.over) return;
+
+  if(battle.activeTab==="moves"){
+    battle.allies.forEach(a=>{
+      a.moves.forEach(mk=>{
+        const m = MOVES[mk];
+        const btn = el("button","move-btn");
+        btn.disabled = a.en < m.en || battle.turn!=="player";
+        btn.innerHTML = `${CHAR[a.key].name.split(' ')[0]}: ${m.name}<small>Custo EN ${m.en} — ${m.desc}</small>`;
+        btn.onclick = ()=>playerMove(a, mk);
+        menu.appendChild(btn);
+      });
+    });
+  } else {
+    Object.keys(ITEMS).forEach(key=>{
+      const it = ITEMS[key];
+      const count = STATE.inventory[key]||0;
+      const btn = el("button","item-btn");
+      btn.disabled = count<=0 || battle.turn!=="player";
+      btn.innerHTML = `<span>${it.name}<br><small style="color:var(--ink-soft)">${it.desc}</small></span><span class="item-count">x${count}</span>`;
+      btn.onclick = ()=>useItem(key);
+      menu.appendChild(btn);
+    });
+  }
+}
+
+document.addEventListener("click", (e)=>{
+  if(e.target.classList.contains("tab-btn") && e.target.dataset.tab){
+    battle.activeTab = e.target.dataset.tab;
+    renderBattleMenu();
+  }
+});
+$("#btn-battle-restart").addEventListener("click", ()=>{
+  if(!battle || battle.over) return;
+  battleLog("🔄 Rafael respira fundo e recomeça a estratégia do zero.");
+  startBattle(battle.id);
+});
+
+function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+
+function playerMove(fighter, moveKey){
+  if(battle.turn!=="player" || battle.over) return;
+  const m = MOVES[moveKey];
+  if(fighter.en < m.en) return;
+  fighter.en -= m.en;
+
+  if(m.kind==="dmg" || m.kind==="dmg_random"){
+    let dmg;
+    if(m.kind==="dmg_random"){
+      dmg = rand(m.dmg[0], m.dmg[1]);
+      if(dmg < 10) battleLog(`🤖 ${CHAR[fighter.key].name} pergunta pro ChatGPT... resposta genérica. Só ${dmg} de dano.`);
+      else battleLog(`🤖 ${CHAR[fighter.key].name} pergunta pro ChatGPT e recebe uma resposta certeira! ${dmg} de dano!`);
+    } else {
+      dmg = rand(m.dmg[0], m.dmg[1]);
+    }
+    dmg = Math.round(dmg * battle.buffNextAtk);
+    if(battle.buffNextAtk>1){ battleLog(`✏️ A cola reforçou o golpe!`); battle.buffNextAtk=1; }
+    battle.enemy.hp = Math.max(0, battle.enemy.hp - dmg);
+    if(m.kind!=="dmg_random") battleLog(`💥 ${CHAR[fighter.key].name} usa ${m.name}! ${dmg} de dano em ${CHAR[battle.enemy.key].name}.`);
+    if(m.status && Math.random()<m.chance){
+      battle.enemyStunned = true;
+      battleLog(`😡 ${CHAR[battle.enemy.key].name} ficou com RAIVA e vai errar o próximo golpe!`);
+    }
+  } else if(m.kind==="heal"){
+    const h = rand(m.heal[0], m.heal[1]);
+    fighter.hp = Math.min(fighter.maxHp, fighter.hp + h);
+    fighter.en = Math.min(fighter.maxEn, fighter.en + (m.enGain||0));
+    battleLog(`✨ ${CHAR[fighter.key].name} usa ${m.name} e recupera ${h} de disposição!`);
+  } else if(m.kind==="stun"){
+    battle.enemyStunned = true;
+    battleLog(`🗣️ ${CHAR[fighter.key].name} distrai ${CHAR[battle.enemy.key].name} falando sobre a era soviética! Ele vai perder o próximo turno.`);
+  }
+
+  renderBattle();
+  checkBattleEnd(()=>{ battle.turn="enemy"; renderBattleMenu(); setTimeout(enemyTurn, 700); });
+}
+
+function useItem(key){
+  if(battle.turn!=="player") return;
+  if((STATE.inventory[key]||0)<=0) return;
+  STATE.inventory[key]--;
+  const msg = ITEMS[key].use(battle);
+  battleLog("🎒 " + msg);
+  renderBattle();
+  checkBattleEnd(()=>{ battle.turn="enemy"; renderBattleMenu(); setTimeout(enemyTurn, 700); });
+}
+
+function enemyTurn(){
+  if(battle.over) return;
+  if(battle.enemyStunned){
+    battleLog(`💤 ${CHAR[battle.enemy.key].name} perde o turno, ainda irritado/distraído.`);
+    battle.enemyStunned = false;
+    battle.turn = "player";
+    renderBattleMenu();
+    return;
+  }
+  const moves = battle.enemy.moves;
+  const totalW = moves.reduce((s,m)=>s+(m.w||1),0);
+  let r = Math.random()*totalW;
+  let chosen = moves[0];
+  for(const m of moves){ r -= (m.w||1); if(r<=0){ chosen=m; break; } }
+
+  const alive = battle.allies.filter(a=>a.hp>0);
+  const target = alive[rand(0,alive.length-1)];
+  let dmg = rand(chosen.dmg[0], chosen.dmg[1]);
+  if(battle.shield<1){ dmg = Math.round(dmg*(1-battle.shield)); battleLog(`🪪 Nota falsa reduz o golpe!`); battle.shield=1; }
+  target.hp = Math.max(0, target.hp - dmg);
+  battleLog(`⚔️ ${CHAR[battle.enemy.key].name} usa ${chosen.name}! ${dmg} de dano em ${CHAR[target.key].name}.`);
+  if(chosen.status && Math.random()<(chosen.chance||0)){
+    battleLog(`😤 ${CHAR[target.key].name} fica irritado, mas segue firme.`);
+  }
+  renderBattle();
+  checkBattleEnd(()=>{ battle.turn="player"; renderBattleMenu(); });
+}
+
+function checkBattleEnd(cont){
+  if(battle.enemy.hp<=0){
+    battle.over = true;
+    battleLog(`🏆 ${CHAR[battle.enemy.key].name} foi derrotado! ${battle.def.reward}`);
+    renderBattleMenu();
+    setTimeout(()=>{ endBattle(true); }, 1400);
+    return;
+  }
+  const allDown = battle.allies.every(a=>a.hp<=0);
+  if(allDown){
+    battle.over = true;
+    battleLog(`😵 O time de Rafael ficou sem disposição! Hora de respirar e tentar de novo com mais estratégia.`);
+    renderBattleMenu();
+    setTimeout(()=>{ endBattle(false); }, 1400);
+    return;
+  }
+  cont();
+}
+
+function endBattle(won){
+  if(!won){
+    if(pendingLoseGoto){
+      const dest = pendingLoseGoto;
+      pendingWinGoto = null; pendingLoseGoto = null;
+      playScene(dest);
+      return;
+    }
+    STATE.battleRetries++;
+    // retry the same battle with full stats reset, keep story flowing but harder for score
+    startBattle(battle.id);
+    return;
+  }
+  if(pendingWinGoto){
+    const dest = pendingWinGoto;
+    pendingWinGoto = null; pendingLoseGoto = null;
+    playScene(dest);
+    return;
+  }
+  advanceBeat();
+}
+
+/* ==========================================================
+   MINIGAME: CORRIDA CONTRA O GUSTAVO
+   ========================================================== */
+let race = null;
+
+function startRace(){
+  race = { player:0, gustavo:0, tick:null, over:false, clicksSinceTick:0 };
+  showScreen("race");
+  $("#race-result").textContent = "";
+  $("#race-player-fill").style.width = "0%";
+  $("#race-gustavo-fill").style.width = "0%";
+  race.tick = setInterval(raceTick, 120);
+}
+
+function raceTick(){
+  if(!race || race.over) return;
+  // Rafael desacelera se não clicar
+  race.player = Math.max(0, race.player - 1.6);
+  // impulso de cliques recebidos desde o último tick
+  race.player = Math.min(100, race.player + race.clicksSinceTick * 3.4);
+  race.clicksSinceTick = 0;
+  // Gustavo avança sozinho, com variação (ele é bom, mas não perfeito)
+  race.gustavo = Math.min(100, race.gustavo + (2.1 + Math.random()*1.6));
+
+  $("#race-player-fill").style.width = race.player + "%";
+  $("#race-gustavo-fill").style.width = race.gustavo + "%";
+
+  if(race.player>=100 || race.gustavo>=100){
+    race.over = true;
+    clearInterval(race.tick);
+    const won = race.player >= race.gustavo;
+    $("#race-result").textContent = won ? "🏆 RAFAEL CRUZOU A LINHA PRIMEIRO!" : "🏁 Gustavo venceu essa aí.";
+    setTimeout(()=>endMinigame(won), 1300);
+  }
+}
+
+$("#btn-race-run").addEventListener("click", ()=>{
+  if(!race || race.over) return;
+  race.clicksSinceTick++;
+});
+
+/* ==========================================================
+   MINIGAME: BASQUETE DE RUA (até 11) — v2, mais divertido
+   ========================================================== */
+let bball = null;
+
+const BBALL_MAKE_PLAYER = ["🔥 Rafael acerta de {p}! Time do Rafael {ps} x {es} {en}","💥 Bola quicou na tabela e entrou! {p} pontos pro time do Rafael!","🎯 Direto na rede, sem tocar no aro! {p} pontos!","😤 Arremesso confiante, {p} pontos garantidos!"];
+const BBALL_MISS_PLAYER = ["❌ Rafael erra o arremesso de {p}.","😬 Bola bateu na tabela e voltou. Nada de pontos.","🌬️ Errou feio dessa vez, nem tocou no aro.","😮‍💨 Quase! Ficou na bandeja do aro e caiu fora."];
+const BBALL_MAKE_ENEMY = ["🔶 {en} acerta de {p}. {ps} x {es}","💢 {en} converte com facilidade. {p} pontos pra eles.","😑 {en} nem sentiu a marcação, {p} pontos.","🔻 {en} balança a rede com {p} pontos."];
+const BBALL_MISS_ENEMY = ["🚫 {en} erra o arremesso de {p}.","😮 {en} força demais e erra feio.","🛡️ Boa marcação! {en} erra o arremesso de {p}.","🌪️ {en} tenta de {p} mas a bola sai forte demais."];
+
+function bballPick(arr, ctx){
+  const t = arr[Math.floor(Math.random()*arr.length)];
+  return t.replace("{p}", ctx.p).replace("{ps}", ctx.ps).replace("{es}", ctx.es).replace("{en}", ctx.en);
+}
+
+function startBball(enemyKey, enemyLabel, target, opts){
+  opts = opts || {};
+  bball = {
+    player:0, enemy:0, target: target||11, over:false, enemyKey, enemyLabel,
+    streak:0, enemyStreak:0, enemySkipNext:false,
+    playerBonus: opts.playerBonus||0, enemyBonus: opts.enemyBonus||0,
+    intro: opts.intro || "Bola ao alto! Primeiro a chegar a"
+  };
+  showScreen("bball");
+  $("#bball-player-score").textContent = "0";
+  $("#bball-enemy-score").textContent = "0";
+  $("#bball-player-label").textContent = opts.playerLabel || "Time do Rafael";
+  $("#bball-enemy-label").textContent = enemyLabel || (CHAR[enemyKey] ? CHAR[enemyKey].name : "Adversário");
+  $("#bball-log").innerHTML = "";
+  renderBballButtons();
+  bballLog(`🏀 ${bball.intro} ${bball.target} pontos leva o jogo.`);
+}
+
+function renderBballButtons(){
+  const stealBtn = $("#btn-bball-steal");
+  if(stealBtn) stealBtn.disabled = !bball || bball.over;
+  const b2 = $("#btn-bball-2"), b3 = $("#btn-bball-3");
+  if(b2) b2.disabled = !bball || bball.over;
+  if(b3) b3.disabled = !bball || bball.over;
+}
+
+function bballLog(msg){
+  const log = $("#bball-log");
+  const div = document.createElement("div");
+  div.textContent = msg;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function bballShot(points){
+  if(!bball || bball.over) return;
+  let chance = (points===2 ? 0.64 : 0.40) + bball.playerBonus;
+  chance += Math.max(-0.15, Math.min(0.15, bball.streak * 0.05));
+  const made = Math.random() < chance;
+  const ctx = {p:points, ps:bball.player, es:bball.enemy, en:bball.enemyLabel};
+  if(made){
+    bball.player += points;
+    ctx.ps = bball.player;
+    $("#bball-player-score").textContent = bball.player;
+    bball.streak = Math.max(0, bball.streak) + 1;
+    bballLog(bballPick(BBALL_MAKE_PLAYER, ctx) + (bball.streak>=3 ? " 🔥 EMBALADO!" : ""));
+  } else {
+    bball.streak = Math.min(0, bball.streak) - 1;
+    bballLog(bballPick(BBALL_MISS_PLAYER, ctx));
+  }
+  if(bball.player >= bball.target){ finishBball(true); return; }
+  setTimeout(()=>bballEnemyTurn(), 550);
+}
+
+function bballSteal(){
+  if(!bball || bball.over) return;
+  const chance = 0.5 - bball.enemyBonus*0.5;
+  const success = Math.random() < chance;
+  if(success){
+    bball.enemySkipNext = true;
+    bballLog(`🧤 Rafael antecipa a jogada e rouba a bola! Próxima posse do ${bball.enemyLabel} vai por água abaixo.`);
+    setTimeout(()=>bballEnemyTurn(), 550);
+  } else {
+    bballLog(`🙈 Rafael tenta roubar a bola mas erra feio o tempo. Posse segue com o ${bball.enemyLabel}.`);
+    setTimeout(()=>bballEnemyTurn(), 550);
+  }
+}
+
+function bballEnemyTurn(){
+  if(!bball || bball.over) return;
+  if(bball.enemySkipNext){
+    bball.enemySkipNext = false;
+    bballLog(`🚷 ${bball.enemyLabel} perde a posse por causa da roubada. Bola de volta pro time do Rafael!`);
+    return;
+  }
+  const points = Math.random() < 0.55 ? 2 : 3;
+  let chance = (points===2 ? 0.56 : 0.34) + bball.enemyBonus;
+  chance += Math.max(-0.12, Math.min(0.12, bball.enemyStreak * 0.04));
+  const made = Math.random() < chance;
+  const ctx = {p:points, ps:bball.player, es:bball.enemy, en:bball.enemyLabel};
+  if(made){
+    bball.enemy += points;
+    ctx.es = bball.enemy;
+    $("#bball-enemy-score").textContent = bball.enemy;
+    bball.enemyStreak = Math.max(0, bball.enemyStreak) + 1;
+    bballLog(bballPick(BBALL_MAKE_ENEMY, ctx));
+  } else {
+    bball.enemyStreak = Math.min(0, bball.enemyStreak) - 1;
+    bballLog(bballPick(BBALL_MISS_ENEMY, ctx));
+  }
+  if(bball.enemy >= bball.target){ finishBball(false); }
+}
+
+function finishBball(won){
+  bball.over = true;
+  renderBballButtons();
+  bballLog(won ? "🏆 Time do Rafael fecha o jogo!" : `😮 ${bball.enemyLabel} fecha o jogo primeiro.`);
+  setTimeout(()=>endMinigame(won), 1300);
+}
+
+$("#btn-bball-2").addEventListener("click", ()=>bballShot(2));
+$("#btn-bball-3").addEventListener("click", ()=>bballShot(3));
+$("#btn-bball-steal") && $("#btn-bball-steal").addEventListener("click", ()=>bballSteal());
+
+/* ==========================================================
+   MINIGAME: FUTEBOL — DISPUTA DE PÊNALTIS
+   ========================================================== */
+let futebol = null;
+const DIRS = ["esq","meio","dir"];
+const DIR_LABEL = {esq:"esquerda", meio:"meio", dir:"direita"};
+
+function startFutebol(enemyKey, enemyLabel, target, opts){
+  opts = opts || {};
+  futebol = {
+    player:0, enemy:0, target: target||3, over:false, enemyKey, enemyLabel,
+    phase:"atacar", enemyBonus: opts.enemyBonus||0
+  };
+  showScreen("futebol");
+  $("#futebol-player-score").textContent = "0";
+  $("#futebol-enemy-score").textContent = "0";
+  $("#futebol-player-label").textContent = opts.playerLabel || "Time do Rafael";
+  $("#futebol-enemy-label").textContent = enemyLabel || (CHAR[enemyKey] ? CHAR[enemyKey].name : "Adversário");
+  $("#futebol-log").innerHTML = "";
+  futebolSetPhase("atacar");
+  futebolLog(`⚽ Disputa de pênaltis até ${futebol.target} gols! Escolha o canto pra bater.`);
+}
+
+function futebolSetPhase(p){
+  futebol.phase = p;
+  $("#futebol-phase-label").textContent = p==="atacar" ? "🥅 Sua vez de bater! Escolha o canto." : "🧤 Defenda! Pra qual lado o goleiro (você) vai pular?";
+}
+
+function futebolLog(msg){
+  const log = $("#futebol-log");
+  const div = document.createElement("div");
+  div.textContent = msg;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function futebolPick(dir){
+  if(!futebol || futebol.over) return;
+  if(futebol.phase === "atacar"){
+    const keeperDir = DIRS[Math.floor(Math.random()*3)];
+    if(dir !== keeperDir){
+      futebol.player++;
+      $("#futebol-player-score").textContent = futebol.player;
+      futebolLog(`⚽ GOL! Rafael chuta no ${DIR_LABEL[dir]}, goleiro pula pro ${DIR_LABEL[keeperDir]}. ${futebol.player} x ${futebol.enemy}`);
+    } else {
+      futebolLog(`🧤 DEFENDEU! O goleiro adivinhou o ${DIR_LABEL[dir]} de Rafael.`);
+    }
+    if(futebol.player >= futebol.target){ finishFutebol(true); return; }
+    setTimeout(()=>futebolSetPhase("defender"), 500);
+  } else {
+    let shooterDir = DIRS[Math.floor(Math.random()*3)];
+    if(Math.random() < futebol.enemyBonus) shooterDir = dir==="meio" ? DIRS[Math.floor(Math.random()*2)*2] : "meio";
+    if(dir === shooterDir){
+      futebolLog(`🧤 DEFESA! Rafael pula pro ${DIR_LABEL[dir]} e agarra a bola do ${futebol.enemyLabel}!`);
+    } else {
+      futebol.enemy++;
+      $("#futebol-enemy-score").textContent = futebol.enemy;
+      futebolLog(`⚽ Gol do ${futebol.enemyLabel} no ${DIR_LABEL[shooterDir]}! ${futebol.player} x ${futebol.enemy}`);
+    }
+    if(futebol.enemy >= futebol.target){ finishFutebol(false); return; }
+    setTimeout(()=>futebolSetPhase("atacar"), 500);
+  }
+}
+
+function finishFutebol(won){
+  futebol.over = true;
+  futebolLog(won ? "🏆 Time do Rafael vence a disputa de pênaltis!" : `😮 ${futebol.enemyLabel} fecha a disputa primeiro.`);
+  setTimeout(()=>endMinigame(won), 1300);
+}
+
+$("#btn-futebol-esq").addEventListener("click", ()=>futebolPick("esq"));
+$("#btn-futebol-meio").addEventListener("click", ()=>futebolPick("meio"));
+$("#btn-futebol-dir").addEventListener("click", ()=>futebolPick("dir"));
+
+/* ==========================================================
+   MINIGAME: MIRA DE GUERRA (reflexo/timing)
+   ========================================================== */
+let mira = null;
+
+function startMira(target, opts){
+  opts = opts || {};
+  mira = {
+    pos:0, dir:1, speed: opts.speed||3.2,
+    zoneStart: opts.zoneStart!=null ? opts.zoneStart : 40,
+    zoneEnd: opts.zoneEnd!=null ? opts.zoneEnd : 60,
+    score:0, misses:0, target: target||5, maxMisses: opts.maxMisses||4,
+    over:false, tick:null
+  };
+  showScreen("mira");
+  $("#mira-instrucao").textContent = opts.instrucao || "Clique em \"AGORA!\" quando o marcador estiver na zona verde.";
+  $("#mira-target").textContent = mira.target;
+  $("#mira-player-score").textContent = "0";
+  $("#mira-result").textContent = "";
+  $("#mira-zone").style.left = mira.zoneStart+"%";
+  $("#mira-zone").style.width = (mira.zoneEnd-mira.zoneStart)+"%";
+  mira.tick = setInterval(miraTick, 30);
+}
+
+function miraTick(){
+  if(!mira || mira.over) return;
+  mira.pos += mira.dir * mira.speed;
+  if(mira.pos >= 100){ mira.pos = 100; mira.dir = -1; }
+  if(mira.pos <= 0){ mira.pos = 0; mira.dir = 1; }
+  $("#mira-marker").style.left = mira.pos+"%";
+}
+
+$("#btn-mira-agora").addEventListener("click", ()=>{
+  if(!mira || mira.over) return;
+  const hit = mira.pos >= mira.zoneStart && mira.pos <= mira.zoneEnd;
+  if(hit){
+    mira.score++;
+    $("#mira-player-score").textContent = mira.score;
+    $("#mira-result").textContent = "🎯 Na mosca!";
+  } else {
+    mira.misses++;
+    $("#mira-result").textContent = "💨 Passou raspando...";
+  }
+  if(mira.score >= mira.target){
+    mira.over = true;
+    clearInterval(mira.tick);
+    $("#mira-result").textContent = "🏆 Rafael se sai bem sob pressão!";
+    setTimeout(()=>endMinigame(true), 1100);
+  } else if(mira.misses >= mira.maxMisses){
+    mira.over = true;
+    clearInterval(mira.tick);
+    $("#mira-result").textContent = "😮 Errou demais dessa vez...";
+    setTimeout(()=>endMinigame(false), 1100);
+  }
+});
+
+function endMinigame(won){
+  if(won && pendingWinGoto){
+    const dest = pendingWinGoto; pendingWinGoto=null; pendingLoseGoto=null;
+    playScene(dest);
+  } else if(!won && pendingLoseGoto){
+    const dest = pendingLoseGoto; pendingWinGoto=null; pendingLoseGoto=null;
+    playScene(dest);
+  } else {
+    advanceBeat();
+  }
+}
+
+/* ==========================================================
+   MOTOR DE CENAS
+   ========================================================== */
+
+let currentSceneId = "intro2";
+let beatIndex = 0;
+let pendingSceneAfterBattle = null;
+let pendingWinGoto = null;
+let pendingLoseGoto = null;
+
+function showScreen(which){
+  $("#title-screen").classList.toggle("hidden", which!=="title");
+  $("#stage-screen").classList.toggle("hidden", which!=="stage");
+  $("#battle-screen").classList.toggle("hidden", which!=="battle");
+  $("#race-screen").classList.toggle("hidden", which!=="race");
+  $("#bball-screen").classList.toggle("hidden", which!=="bball");
+  $("#futebol-screen").classList.toggle("hidden", which!=="futebol");
+  $("#mira-screen").classList.toggle("hidden", which!=="mira");
+  $("#end-screen").classList.toggle("hidden", which!=="end");
+}
+
+/* ==========================================================
+   SAVE / CONTINUAR DE ONDE PAROU
+   ========================================================== */
+const SAVE_KEY = "provaDeFogo2_save_v1";
+
+function saveProgress(){
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      sceneId: currentSceneId,
+      state: STATE,
+      savedAt: Date.now()
+    }));
+  }catch(e){
+    /* localStorage bloqueado (ex: preview dentro do Claude) — o jogo
+       continua funcionando normalmente, só sem salvar progresso. */
+  }
+}
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){
+    return null;
+  }
+}
+
+function clearProgress(){
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+}
+
+function refreshTopbar(){
+  $("#tb-heat").textContent = STATE.friendship;
+}
+
+function checkForSave(){
+  const saved = loadProgress();
+  if(saved && SCRIPT[saved.sceneId]){
+    $("#save-indicator").classList.remove("hidden");
+    $("#btn-continue").classList.remove("hidden");
+    $("#save-scene-label").textContent = SCRIPT[saved.sceneId].label;
+  } else {
+    $("#save-indicator").classList.add("hidden");
+    $("#btn-continue").classList.add("hidden");
+  }
+}
+
+function playScene(id, opts){
+  opts = opts || {};
+  currentSceneId = id;
+  beatIndex = 0;
+  const scene = SCRIPT[id];
+  setScene(scene.label);
+  showScreen("stage");
+  saveProgress();
+  advanceBeat();
+}
+
+function renderCast(cast, focus, bgimg, caption){
+  $("#stage").style.background = bgimg || BG.corredor;
+  $("#stage-caption").textContent = caption || SCRIPT[currentSceneId].label;
+  document.querySelectorAll(".portrait-wrap").forEach(n=>n.remove());
+  if(!cast || cast.length===0) return;
+  const stage = $("#stage");
+  const n = cast.length;
+  cast.forEach((key,i)=>{
+    const c = CHAR[key];
+    const wrap = el("div","portrait-wrap"+(focus && key!==focus ? " dim":""));
+    const leftPct = ((i+0.5)/n)*100;
+    wrap.style.left = `calc(${leftPct}% - 48px)`;
+    wrap.innerHTML = `${avatarHTML(key)}<div class="nametag-mini">${c.name.split(' ')[0]}</div>`;
+    stage.appendChild(wrap);
+  });
+}
+
+function advanceBeat(){
+  const scene = SCRIPT[currentSceneId];
+  if(beatIndex >= scene.beats.length){
+    return; // scene should have sceneEnd beat
+  }
+  const beat = scene.beats[beatIndex];
+
+  if(beat.sceneEnd){
+    const dest = typeof beat.goto === "function" ? beat.goto() : beat.goto;
+    if(dest === "__END__"){ showEnding(); return; }
+    playScene(dest);
+    return;
+  }
+
+  if(beat.battleId){
+    pendingSceneAfterBattle = currentSceneId;
+    pendingWinGoto = beat.winGoto || null;
+    pendingLoseGoto = beat.loseGoto || null;
+    beatIndex++;
+    startBattle(beat.battleId);
+    return;
+  }
+
+  if(beat.minigame === "race"){
+    pendingWinGoto = beat.winGoto || null;
+    pendingLoseGoto = beat.loseGoto || null;
+    beatIndex++;
+    startRace();
+    return;
+  }
+
+  if(beat.minigame === "bball"){
+    pendingWinGoto = beat.winGoto || null;
+    pendingLoseGoto = beat.loseGoto || null;
+    beatIndex++;
+    startBball(beat.enemyKey, beat.enemyLabel, beat.target || 11, {
+      playerBonus: beat.playerBonus || 0,
+      enemyBonus: beat.enemyBonus || 0,
+      intro: beat.intro,
+      playerLabel: beat.playerLabel
+    });
+    return;
+  }
+
+  if(beat.minigame === "futebol"){
+    pendingWinGoto = beat.winGoto || null;
+    pendingLoseGoto = beat.loseGoto || null;
+    beatIndex++;
+    startFutebol(beat.enemyKey, beat.enemyLabel, beat.target || 3, {
+      enemyBonus: beat.enemyBonus || 0,
+      playerLabel: beat.playerLabel
+    });
+    return;
+  }
+
+  if(beat.minigame === "mira"){
+    pendingWinGoto = beat.winGoto || null;
+    pendingLoseGoto = beat.loseGoto || null;
+    beatIndex++;
+    startMira(beat.target || 5, {
+      speed: beat.speed, zoneStart: beat.zoneStart, zoneEnd: beat.zoneEnd,
+      maxMisses: beat.maxMisses, instrucao: beat.instrucao
+    });
+    return;
+  }
+
+  if(beat.effect){
+    beat.effect();
+    refreshTopbar();
+    beatIndex++;
+    advanceBeat();
+    return;
+  }
+
+  if(beat.choice){
+    renderChoice(beat);
+    return;
+  }
+
+  // regular line
+  showScreen("stage");
+  const lastBgCarrier = findLastBg(scene, beatIndex);
+  renderCast(beat.cast||[], beat.focus, beat.bg || lastBgCarrier.bg, beat.caption || lastBgCarrier.caption);
+  $("#speaker-tag").textContent = CHAR[beat.spk] ? CHAR[beat.spk].name : (beat.spk==="narrator" ? "Narrador" : beat.spk);
+  const txt = typeof beat.txt === "function" ? beat.txt() : beat.txt;
+  $("#dialogue-text").textContent = txt;
+  $("#choices").classList.add("hidden");
+  $("#choices").innerHTML = "";
+  $("#dialogue-controls").classList.remove("hidden");
+  beatIndex++;
+}
+
+function findLastBg(scene, idx){
+  for(let i=idx;i>=0;i--){
+    const b = scene.beats[i];
+    if(b && b.bg) return {bg:b.bg, caption:b.caption};
+  }
+  return {bg:scene.bgimg, caption:scene.label};
+}
+
+function renderChoice(beat){
+  showScreen("stage");
+  $("#speaker-tag").textContent = "Escolha";
+  $("#dialogue-text").textContent = beat.txt;
+  $("#dialogue-controls").classList.add("hidden");
+  const box = $("#choices");
+  box.classList.remove("hidden");
+  box.innerHTML = "";
+  beat.options.forEach(opt=>{
+    const b = el("button","choice-btn", opt.label);
+    b.onclick = ()=>{
+      if(opt.effect) opt.effect();
+      beatIndex++;
+      advanceBeat();
+    };
+    box.appendChild(b);
+  });
+}
+
+$("#btn-next").addEventListener("click", advanceBeat);
+document.addEventListener("keydown",(e)=>{
+  if(e.code==="Space" || e.code==="Enter"){
+    if(!$("#stage-screen").classList.contains("hidden") && $("#choices").classList.contains("hidden")){
+      advanceBeat();
+    }
+  }
+});
+
+/* ==========================================================
+   FINAL / NOTA
+   ========================================================== */
+
+function computeGrade(){
+  let base = 7.5;
+  base -= STATE.battleRetries * 0.5;
+  base += STATE.friendship * 0.4;
+  base += STATE.flags.raceGanhou ? 0.4 : 0;
+  base += STATE.flags.viaVerdeGanhou ? 0.4 : 0;
+  base += STATE.flags.chuckyRota === "conversa" ? 0.6 : 0.2;
+  base = Math.max(0.5, Math.min(10, base));
+  base = Math.round(base*10)/10;
+  if(Number.isInteger(base)) base += 0.3;
+  base = Math.min(10, Math.max(0.5, Math.round(base*10)/10));
+  return base;
+}
+
+function gradeComment(g){
+  if(g>=9) return "Nota de gênio da cola estratégica. Rafael se tornou lenda da escola.";
+  if(g>=7) return "Muito sólido. Sobreviveu ao dia com estilo e sem grandes desastres.";
+  if(g>=5) return "Passou raspando, mas passou. Modo fogo funcionou na medida.";
+  if(g>=3) return "Foi osso. Rafael sentiu cada golpe — mas está de pé.";
+  return "Dia caótico. Mais sorte que estratégia, mas ninguém tira o esforço de Rafael.";
+}
+
+function showEnding(){
+  showScreen("end");
+  clearProgress();
+  const g = computeGrade();
+  $("#final-grade").textContent = g.toFixed(1);
+  $("#grade-comment").textContent = gradeComment(g);
+  $("#epilogue-choice").classList.remove("hidden");
+  $("#epilogue-result").classList.add("hidden");
+}
+
+const EPILOGUES = {
+  fogo: `
+    <p><b>🔥 Epílogo — Guaramirim, Cidade do Fogo</b></p>
+    <p><b>Rafael</b> — virou, sem querer, uma espécie de símbolo da cidade. Gente para ele na rua só pra agradecer. Ele responde toda vez com uma piada ruim de academia, porque afinal, algumas coisas não mudam.</p>
+    <p><b>Everton</b> — compôs uma música inteira sobre a Guerra de Guaramirim. É longa, tem solo de sete minutos, e ninguém teve coragem de dizer que era longa demais.</p>
+    <p><b>Remy</b> — e Chucky começaram, devagar, a reconstruir a relação de irmãos que a vida tinha roubado deles. O Marechal Pak mandou uma carta cheia de orgulho confuso sobre "dois filhos guerreiros".</p>
+    <p><b>Nicolas</b> — documentou a Guerra de Guaramirim inteira numa planilha de 40 abas. Historiadores locais já pediram acesso.</p>
+    <p><b>Gustavo e Dona Marola</b> — organizaram uma corrida beneficente em homenagem ao professor Wellington. Gustavo venceu, é claro.</p>
+    <p><b>Marcos e Tia Chica</b> — Marcos finalmente conheceu Fred, Jef e Chica de verdade. Chorou de felicidade por vinte minutos seguidos.</p>
+    <p><b>Steve, Irmão do Steve e Dominicano</b> — passaram a treinar juntos com o grupo do CEDUP. A rivalidade da Via Verde virou parceria.</p>
+    <p><b>Beber</b> — finalmente criou coragem e chamou Eduarda pra conversar. Ela apreciou a gentileza, mesmo sem retribuir do jeito que ele esperava — e os dois viraram bons amigos de verdade.</p>
+    <p><b>Danilo e Samuel Sousa</b> — abriram uma mesa de RPG semanal na Corticeira. Sousa nunca mais perdeu a paciência durante uma sessão.</p>
+    <p><b>Vitor Paulo</b> — manteve sua terra, livre de qualquer ameaça, e hoje fornece verdura pra metade das escolas de Guaramirim.</p>
+    <p><b>João Kennedy, Vitor Máquina e Portelinha</b> — os motoqueiros oficializaram o grupo que o professor Wellington liderava, agora cuidando da cidade sem segredo nenhum. Portelinha ainda não decidiu se fica no CEDUP.</p>
+    <p><b>Professor Julio</b> — voltou a ser o mesmo de sempre, sorridente, falando do Calebe a cada duas frases. Ninguém reclama mais disso.</p>
+    <p><b>Professor Wellington</b> — tem uma praça no Seleto com o nome dele. A Corticeira nunca esqueceu quem cuidou dela primeiro.</p>
+    <p><b>Prefeito Xoxodini</b> — perdeu o cargo, respondeu na justiça e virou o assunto mais falado de Guaramirim pelos motivos errados, pela primeira vez na carreira.</p>
+  `,
+  estudante: `
+    <p><b>📚 Epílogo — Guaramirim, Cidade Reconstruída</b></p>
+    <p><b>Rafael</b> — decidiu usar a fama da guerra pra algo maior: ajudou a organizar um conselho estudantil no CEDUP que fiscaliza de verdade como o dinheiro da escola é usado. Modo fogo virou modo responsabilidade.</p>
+    <p><b>Everton</b> — tocou na cerimônia oficial de reconstrução do Seleto. Foi a primeira vez que tocou pra mais de dez pessoas sem travar.</p>
+    <p><b>Remy</b> — ajudou Chucky a se matricular no CEDUP como aluno de verdade. Os dois irmãos, enfim, sentam na mesma sala.</p>
+    <p><b>Nicolas</b> — foi convidado a apresentar seus dados pra própria câmara municipal interina. Recusou a planilha em PDF; insistiu em Excel editável.</p>
+    <p><b>Gustavo e Dona Marola</b> — Gustavo virou treinador informal de um novo time de corrida adaptada no CEDUP.</p>
+    <p><b>Marcos e Tia Chica</b> — Marcos ganhou um desenho autografado pelo próprio Fred, emoldurado na sala de apoio até hoje.</p>
+    <p><b>Danilo e Samuel Sousa</b> — ajudaram a reorganizar a associação de bairro da Corticeira, oficialmente dessa vez, com direito a ata de reunião.</p>
+    <p><b>Vitor Paulo</b> — doou parte da colheita pra merenda do CEDUP em agradecimento à ajuda de todos.</p>
+    <p><b>João Kennedy, Vitor Máquina e Portelinha</b> — os motoqueiros viraram parceiros oficiais da prefeitura interina em ações comunitárias. Portelinha decidiu ficar no CEDUP — pela sexta vez, e talvez, dessa vez, de verdade.</p>
+    <p><b>Professor Julio</b> — voltou a ensinar sem medo, e ainda ajudou a reformular o programa esportivo da cidade inteira.</p>
+    <p><b>Professor Wellington</b> — sua Corticeira segue mais unida do que nunca, guiada pelos valores que ele deixou.</p>
+    <p><b>Prefeito Xoxodini</b> — Guaramirim elegeu uma gestão interina compromissada com transparência. O nome de Xoxodini virou sinônimo de "não faça isso" nos discursos de posse seguintes.</p>
+  `
+};
+
+function renderEpilogue(kind){
+  $("#epilogue-choice").classList.add("hidden");
+  $("#epilogue").innerHTML = EPILOGUES[kind];
+  $("#epilogue-result").classList.remove("hidden");
+}
+
+$("#btn-epi-fogo").addEventListener("click", ()=>renderEpilogue("fogo"));
+$("#btn-epi-estudante").addEventListener("click", ()=>renderEpilogue("estudante"));
+
+function resetState(){
+  STATE.flags = {}; STATE.heat=0; STATE.friendship=0; STATE.battleRetries=0; STATE.battery=100;
+  STATE.inventory={powerbank:1, cola:2, redbull:2, notafalsa:0, resumo:0};
+  refreshTopbar();
+}
+
+$("#btn-patchnotes").addEventListener("click", ()=>{
+  $("#patchnotes-panel").classList.toggle("hidden");
+});
+
+$("#btn-start").addEventListener("click", ()=>{
+  resetState();
+  clearProgress();
+  playScene("intro2");
+});
+
+$("#btn-continue").addEventListener("click", ()=>{
+  const saved = loadProgress();
+  if(!saved){ checkForSave(); return; }
+  Object.assign(STATE, saved.state);
+  refreshTopbar();
+  playScene(saved.sceneId, {isResume:true});
+});
+
+$("#btn-restart").addEventListener("click", ()=>{
+  resetState();
+  clearProgress();
+  showScreen("title");
+  checkForSave();
+});
+
+resetState();
+checkForSave();
+</script>
+</body>
+</html>
